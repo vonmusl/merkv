@@ -1,0 +1,5 @@
+FROM alpine:3.22
+FROM docker.io/library/alpine:latest
+FROM docker.io/library/alpine
+FROM docker.io/library/alpine:edge
+FROM --platform=linux/arm64 docker.io/library/debian:stable-slim

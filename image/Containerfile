@@ -1,0 +1,31 @@
+# merkv's build image: the one image the workspace builds and tests in.
+#
+# It holds the toolchain and nothing merkv builds (constitution, one build image): a pinned Alpine,
+# its packages, and rustup with the pinned Rust and the components the workspace uses. It never
+# fetches the workspace's dependencies, never compiles merkv and holds no binary of it: a build runs
+# in a container of this image, with cargo's downloads and the build output bind-mounted from a folder
+# of the repository that git ignores (.build/), so the next build redoes only what changed.
+#
+# It is built for the host's own architecture and tagged localhost/merkv-build:<the first twelve
+# hexadecimal digits of this file's SHA-256>, so a change to this file makes a new one.
+#
+#     podman build --tag localhost/merkv-build:<digest> --file image/Containerfile image
+FROM docker.io/library/alpine:3.22
+
+ARG RUST=1.97.0
+
+# build-base: a C compiler and musl headers for the build scripts of native dependencies.
+RUN apk add --no-cache build-base ca-certificates git pkgconf rustup
+
+# The pinned Rust, with clippy, installed by Alpine's rustup-init.
+ENV RUSTUP_HOME=/opt/rust/rustup \
+    CARGO_HOME=/opt/rust/cargo
+RUN rustup-init -y --no-modify-path --profile minimal --default-toolchain "$RUST" \
+        --component clippy && \
+    chmod -R a+rX /opt/rust
+
+# At run time CARGO_HOME is /cargo, where a build mounts the repository's download folder; rustup's
+# commands stay in /opt/rust/cargo/bin and find the toolchain through RUSTUP_HOME.
+ENV PATH=/opt/rust/cargo/bin:$PATH \
+    CARGO_HOME=/cargo
+WORKDIR /work

@@ -1,0 +1,28 @@
+# merkv — the tasks of the repository. Rust is pinned in image/Containerfile and
+# Spec Kit (with the uv that fetches it) in specs/agent-setup.sh; nothing else
+# is installed on the host.
+min_version = "2026.3.10"
+
+[tasks.test]
+description = "Every contract, then the native suites in a container with no route out (needs podman)"
+run = "sh {{config_root}}/tests/run.sh"
+
+[tasks.check]
+description = "Compile every target in the test container, without running anything (needs podman)"
+run = "sh {{config_root}}/tests/native.sh check"
+
+[tasks.clippy]
+description = "Lint the Rust code in the test container, warnings as errors (needs podman)"
+run = "sh {{config_root}}/tests/native.sh clippy"
+
+[tasks.lint]
+description = "ShellCheck over every shell script, at every severity (needs podman)"
+run = "sh {{config_root}}/tests/lint.sh"
+
+[tasks.spec-status]
+description = "Every requirement that is not [implemented], by domain, and the open deviation count"
+run = "sh {{config_root}}/specs/status.sh"
+
+[tasks.agent-setup]
+description = "Set this checkout up for one coding agent: Spec Kit's scaffold and commands, generated and never tracked"
+run = "sh {{config_root}}/specs/agent-setup.sh"

@@ -1,0 +1,88 @@
+# Cargo's build output. Cargo.lock is tracked: the dependency graph the suites
+# build and test with is pinned and reviewed.
+/target/
+
+# Backup files rustfmt writes.
+**/*.rs.bk
+
+# Local wiring: never committed.
+*.env
+.envrc
+
+# Coding agents. Development here is agent-agnostic, and nothing that belongs
+# to one agent is tracked: not its folder, not the Spec Kit commands installed
+# in it, not its settings or permissions. They exist per machine, and
+# `mise run agent-setup -- <agent>` creates them. The rules every agent
+# follows are AGENTS.md, at the root.
+#
+# One line per folder a Spec Kit integration writes to. An agent that is not
+# here yet gets its line before its folder is ever committed.
+/.agents/
+/.alquimia/
+/.augment/
+/.bob/
+/.claude/
+/.clinerules/
+/.codebuddy/
+/.codex/
+/.commandcode/
+/.cursor/
+/.devin/
+/.dsh/
+/.factory/
+/.firebender/
+/.forge/
+/.gemini/
+/.goose/
+/.grok/
+/.hermes/
+/.junie/
+/.kilo/
+/.kimi-code/
+/.kiro/
+/.lingma/
+/.minimax/
+/.omp/
+/.opencode/
+/.pi/
+/.qoder/
+/.qwen/
+/.rovodev/
+/.shai/
+/.tabnine/
+/.trae/
+/.vibe/
+/.zcode/
+# GitHub Copilot shares .github/ with real repository configuration, so only
+# what its integration writes is named.
+/.github/skills/
+/.github/agents/
+/.github/prompts/
+/.github/hooks/speckit.json
+/.vscode/
+
+# Spec Kit's scaffold. It is generated per machine by `mise run agent-setup`,
+# rendered for the agent in use — the scripts and templates name the commands
+# the way that agent invokes them, and the records say which agent it is. So
+# only what this project wrote is tracked, in the places Spec Kit preserves
+# when it regenerates: the constitution, the template overrides, and the git
+# extension's settings. The reports of the bug and assessment commands are
+# the project's too, and are kept.
+/.specify/*
+!/.specify/memory/
+/.specify/memory/*
+!/.specify/memory/constitution.md
+!/.specify/templates/
+/.specify/templates/*
+!/.specify/templates/overrides/
+!/.specify/extensions/
+/.specify/extensions/*
+!/.specify/extensions/git/
+/.specify/extensions/git/*
+!/.specify/extensions/git/git-config.yml
+!/.specify/bugs/
+!/.specify/assessments/
+
+# Container builds: the downloads and the build output of the test container,
+# kept on the host and reused by the next run (constitution, one build image).
+/.build/

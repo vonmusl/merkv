@@ -1,0 +1,7 @@
+# Fixture: every base is pulled with its registry and a version, or built earlier in this file.
+# A comment naming FROM docker.io/library/alpine:latest is not an instruction.
+FROM docker.io/library/alpine:3.22 AS build
+RUN true
+FROM build
+FROM --platform=linux/arm64 docker.io/library/rust@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+FROM registry.example.org:5000/tools/base:v2.1-alpine

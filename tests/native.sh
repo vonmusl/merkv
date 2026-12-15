@@ -1,0 +1,83 @@
+#!/bin/sh
+#
+# merkv — the native suites of the workspace, inside the test container.
+#
+#   sh tests/native.sh            cargo test, every crate of the workspace, every feature on
+#   sh tests/native.sh test <f>   the tests whose path holds <f>, one at a time, with their
+#                                 output, killed after five minutes
+#   sh tests/native.sh check      cargo check, every target with every feature on, and every
+#                                 library with none — the quick compile loop
+#   sh tests/native.sh clippy     cargo clippy, the same targets and features, warnings as
+#                                 errors
+#
+# The suites run in the build image (image/Containerfile: the pinned Rust and
+# the packages the workspace builds with), built on first use and tagged with
+# the digest of that file, so a change to it builds a new one. The image holds
+# no dependency and no build output (constitution, one build image): cargo's
+# downloads and the build output live in .build of the repository, ignored by
+# git, mounted into every run, so nothing is downloaded or compiled twice. The
+# dependencies are fetched there once, with the network; the suites then run
+# with no network at all.
+#
+# Folders under .build, kept between runs:
+#   test/cargo    cargo's downloads (CARGO_HOME)
+#   test/target   the build output
+
+set -eu
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+cargo="$repo/.build/test/cargo"
+target="$repo/.build/test/target"
+
+if [ ! -f "$repo/Cargo.toml" ]; then
+	printf 'native: the workspace has no Cargo.toml yet\n' >&2
+	exit 2
+fi
+
+mode="${1:-test}"
+filter="${2:-}"
+case "$filter" in
+*[!a-z0-9_:]*)
+	printf 'native: a test filter is a test path: letters, digits, _ and ::\n' >&2
+	exit 2
+	;;
+esac
+
+case "$mode" in
+test)
+	if [ -n "$filter" ]; then
+		command="timeout -s KILL 300 cargo test --offline --workspace --all-features $filter -- --nocapture --test-threads=1"
+	else
+		command="cargo test --offline --workspace --all-features"
+	fi
+	;;
+check) command="cargo check --offline --workspace --all-targets --all-features && cargo check --offline --workspace --lib --no-default-features" ;;
+clippy) command="cargo clippy --offline --workspace --all-targets --all-features -- -D warnings && cargo clippy --offline --workspace --lib --no-default-features -- -D warnings" ;;
+*)
+	printf 'usage: %s [test [filter]|check|clippy]\n' "$0" >&2
+	exit 2
+	;;
+esac
+
+digest="$(sha256sum "$repo/image/Containerfile" | cut -c1-12)"
+image="localhost/merkv-build:$digest"
+if ! podman image exists "$image"; then
+	printf 'native: building %s\n' "$image"
+	podman build --quiet --tag "$image" --file "$repo/image/Containerfile" "$repo/image" >/dev/null
+fi
+
+mkdir -p "$cargo" "$target"
+
+# The one step that needs the network: the dependencies, into their folder.
+podman run --rm \
+	--volume "$repo:/work" --workdir /work \
+	--volume "$cargo:/cargo" \
+	"$image" cargo fetch --quiet
+
+# The suites, with no route out and a hard ceiling on their time: a hung test
+# is killed with its container.
+podman run --rm --network none --timeout 1800 \
+	--volume "$repo:/work" --workdir /work \
+	--volume "$cargo:/cargo" \
+	--volume "$target:/target" --env CARGO_TARGET_DIR=/target \
+	"$image" sh -c "$command"

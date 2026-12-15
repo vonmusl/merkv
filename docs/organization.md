@@ -1,0 +1,42 @@
+# Organization
+
+**The map of the repository — every folder and file, what it holds and why — and the rules that cross modules.**
+
+---
+
+## 🗺️ The repository
+
+🧭 The table lists what git tracks. What Spec Kit generates for an agent — the agent's folder and most of `.specify/` — exists only per machine and is ignored (`.gitignore`).
+
+| Path | What it holds |
+|---|---|
+| `README.md` | The introduction |
+| `AGENTS.md` | The day-to-day rules for people and coding agents, subordinate to the constitution |
+| `LICENSE`, `COPYING` | The terms: the GNU LGPL 3.0 or later, and the GNU GPL 3.0 it builds on |
+| `mise.toml` | The repository's tasks |
+| `.gitignore` | What git never tracks: build output, agents' folders, Spec Kit's generated scaffold |
+| `.specify/memory/constitution.md` | The constitution |
+| `.specify/templates/overrides/` | The templates of a specification, a plan, a task list, a checklist and the constitution |
+| `.specify/extensions/git/git-config.yml` | How Spec Kit's git extension names branches and commits |
+| `specs/standards.md` | The catalogue of standards the specifications may cite |
+| `specs/deviations.md` | Every `[pending]` requirement, one row each — empty before any new feature |
+| `specs/agent-setup.sh` | Sets a checkout up for one coding agent, with Spec Kit pinned |
+| `specs/branch-number.sh` | The next branch number, one sequence across every branch type |
+| `specs/status.sh` | What the specification still asks for, by domain |
+| `specs/NNN-<domain>/` | One domain: `spec.md`, `checklists/`, and the plans of its features under `features/` |
+| `image/Containerfile` | The one build image: a pinned Alpine and a pinned Rust, nothing merkv builds |
+| `tests/run.sh` | Every contract, then the native suites |
+| `tests/native.sh` | The native suites, in the build image, with no network |
+| `tests/lint.sh` | ShellCheck over every script, in a pinned container |
+| `tests/contracts/` | The structural contracts, each proven on its fixtures first |
+| `tests/fixtures/` | The fixtures the contracts prove themselves on |
+| `tests/spec_format.rs` | The Rust twin of `tests/contracts/spec-format.sh`, run by the native suite once the workspace has a crate that holds it |
+| `docs/` | The how and the why, one document per module |
+
+---
+
+## 🧱 Rules that cross modules
+
+📐 **The specification is the what, the document is the how.** A document here never holds a requirement; when it explains a module, the module's specification says what the module must do, and the document says how and why it does it.
+
+🧾 **One document per module.** A new module gets its document in the same change, and a new folder or file gets its line in the table above.
