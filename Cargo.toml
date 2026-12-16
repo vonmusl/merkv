@@ -1,0 +1,22 @@
+# merkv — the workspace: one crate, merkv, the replicated key-value store.
+[workspace]
+resolver = "3"
+members = ["crates/merkv"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "LGPL-3.0-or-later"
+repository = "https://github.com/vonmusl/merkv"
+
+# The tests run the cryptography optimized, as every shipped build does, so that what they time means
+# what it says (specs/001-entries SC-004, specs/002-collections SC-001 and SC-004).
+[profile.dev.package.curve25519-dalek]
+opt-level = 3
+[profile.dev.package.ed25519-dalek]
+opt-level = 3
+[profile.dev.package.blake3]
+opt-level = 3
+[profile.dev.package.redb]
+opt-level = 3

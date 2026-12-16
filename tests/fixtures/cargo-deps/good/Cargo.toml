@@ -1,0 +1,11 @@
+# A manifest that keeps every rule.
+[package]
+name = "good"
+version = "0.1.0"
+
+[dependencies]
+blake3 = { version = "1.8", default-features = false }
+redb = { version = "5.0.1", optional = true }
+
+[dependencies.tokio]
+version = "1"

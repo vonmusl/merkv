@@ -50,7 +50,7 @@ What merkv sets out to do, each because of the tenets it names.
   is the owner's policy, and a copy that refuses a write answers why, with what it holds instead.
   *From T2, T3, T8.*
 - **G4 — Any storage, any overlay.** Where the data is kept and what carries the messages are
-  interfaces: in memory or on disk, over iroh's gossip or another overlay, on a server or on a small
+  interfaces: in memory or on disk, over egregora or another overlay, on a server or on a small
   board. *From T4, T6, T7.*
 - **G5 — A foundation, not a product.** A library of mechanisms with pluggable policies, free
   software, on which anyone builds what they need — a VPN's table of members, the settings a set of
@@ -93,8 +93,9 @@ overlay. It does nothing else.
   without the standard library is decided by its own assessment, and is not promised here.
 - **Mechanisms in the library, policies plugged in.** The storage, the overlay, the signer, who may
   write which key and what a valid value is are interfaces the application implements, or defaults
-  merkv ships: an in-memory map and redb ([LIT-REDB]) for storage, iroh's gossip ([LIT-IROH-GOSSIP])
-  for the overlay.
+  merkv ships: an in-memory map and redb ([LIT-REDB]) for storage, and egregora ([LIT-EGREGORA]) for the
+  overlay — the only overlay merkv ships; another, iroh's gossip among them, is the application's to
+  plug in through the same interface.
 - **Configuration is typed.** merkv defines its configuration as structures and receives them filled
   in; it reads no file and no environment of its own.
 
@@ -130,8 +131,9 @@ decides.
   key, then by their digest — one tuple, compared field by field, so the order is transitive by
   construction and no two copies can rank three entries in a circle.
 - **A stamp is a hybrid logical clock** ([LIT-HLC]): the writer's time where it has one, and a
-  counter. A writer stamps each write above every stamp it has seen for that key and above its own
-  last one ([LIT-LAMPORT]), so a write made after seeing another always wins over it.
+  counter. A copy's clock moves past every stamp it keeps, and keeps that even when the entry is
+  gone; each write is stamped above it ([LIT-LAMPORT]), so a write made after seeing another always
+  wins over it.
 - **No clock is required.** A device whose clock was never set stamps with the times it has seen and
   its counter, and its writes still come after everything it has seen.
 - **Hashes find differences, never decide.** A collection's tree says whether two copies differ and
@@ -140,8 +142,13 @@ decides.
   the same stamp and different contents are detected, counted and answered by the refusal exchange
   (Principle VI), never decided by the larger digest.
 - **The order is a CRDT's merge.** Keeping the winner is commutative, associative and idempotent, so
-  copies converge whatever the order in which entries arrive, and however often ([LIT-CRDT]); a
-  removal is an entry like any other, which wins or loses by the same order.
+  copies converge whatever the order in which entries arrive, and however often ([LIT-CRDT]).
+- **An entry is a value, and nothing more.** merkv gives an entry no kind, no mark of removal and no
+  lifetime. A *tombstone* — a value the application writes and reads as removed — is how a key is
+  removed on every copy: merkv encourages the pattern, and orders and carries a tombstone like any
+  value. A *hard removal* takes an entry out of one copy and keeps nothing of it but the clock; it is
+  not carried, and the entry stays out only while the policy or the validator refuses it. Expiry,
+  where an application wants one, is the application's as well.
 
 **Why:** copies that decide alone must decide alike, or they never converge; an order that needs a
 coordinator or a clock fails exactly when the network does.
@@ -161,7 +168,7 @@ entry**.
   (Principle VI).
 - **Checked before passed on, where the overlay allows it.** A copy relays an entry only after
   checking it, wherever the overlay lets merkv decide what is relayed; an overlay that relays before
-  merkv sees a message — iroh's gossip among them — says so in its specification, and its relaying
+  merkv sees a message says so in its specification, and its relaying
   never makes an unchecked entry kept anywhere.
 - **The policy is the owner's.** Who may write which key is an interface: one writer per key, a set
   of authors, a rule over the key's shape — merkv ships the common ones and accepts any other.
@@ -327,7 +334,7 @@ mistakes it records.
 merkv is designed **event-driven**, with a preference for **publish and subscribe**. A change — an
 entry kept, an entry refused, a neighbour that appeared, a drift found — is published when it happens;
 every collection is offered as a subscription that delivers the whole collection first and then each
-change. A timer stays only where no event exists — restating a root, expiring what aged, retrying —
+change. A timer stays only where no event exists — restating a root, retrying —
 and never to ask periodically what an event would say. Blocking work — a storage backend's writes
 among it — never runs on the asynchronous executor.
 
@@ -501,4 +508,4 @@ violation passes only when justified in *Complexity Tracking* and accepted by th
 day-to-day working rules — commands, code conventions, the PR process — are in
 [`AGENTS.md`](../../AGENTS.md), which is subordinate to this document.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-16
+**Version**: 2.0.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-16

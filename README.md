@@ -9,6 +9,7 @@
 - [🎯 Why merkv exists](#-why-merkv-exists)
 - [🐾 The name](#-the-name)
 - [🧭 How it works](#-how-it-works)
+- [🗺️ The road to 1.0](#️-the-road-to-10)
 - [🚧 Status](#-status)
 - [🛠️ Development](#️-development)
 - [⚖️ License](#️-license)
@@ -21,7 +22,7 @@
 
 🧩 It's a CRDT, a map of last-writer-wins registers, with one order every copy applies alike — so the copies converge whatever order the writes arrive in. A copy that refuses a write doesn't stay quiet: it answers with the reason and the entry it holds instead, and the disagreement is over in at most three messages.
 
-🔌 Where the data is kept and how it travels are yours to choose. merkv ships an in-memory map and [redb](https://github.com/cberner/redb) for storage, and [iroh](https://github.com/n0-computer/iroh)'s gossip for carrying messages; plug in your own of either. It is built for a small board on a local network as much as for a server: every bound written down, and no clock required.
+🔌 Where the data is kept and how it travels are yours to choose. merkv ships an in-memory map and [redb](https://github.com/cberner/redb) for storage, and [egregora](https://github.com/vonmusl/egregora), the family's overlay, for carrying messages; plug in your own of either — iroh's gossip, or anything else that carries messages. It is built for a small board on a local network as much as for a server: every bound written down, and no clock required.
 
 🦢 It's a sibling of [cygnus](https://github.com/vonmusl/cygnus), my peer-to-peer VPN, and shares its beliefs. cygnus will keep its table of members in it — and so can anything else that needs a few machines to agree on some state without asking anyone's permission.
 
@@ -58,7 +59,7 @@
 | **G1 · Every copy the same, in the end** | Copies that have seen the same writes hold the same values, chosen by one order, with nobody to ask | T2, T5 |
 | **G2 · Only what changed travels** | Two copies in step exchange one hash; two that differ exchange only the difference | T6, T7 |
 | **G3 · Writes their owner allows** | Every value signed by its author; who may write what is the owner's policy; a refusal comes with its reasons | T2, T3, T8 |
-| **G4 · Any storage, any overlay** | In memory or on disk, over iroh's gossip or anything else that carries messages | T4, T6, T7 |
+| **G4 · Any storage, any overlay** | In memory or on disk, over egregora or anything else that carries messages | T4, T6, T7 |
 | **G5 · A foundation, not a product** | Mechanisms in the library, policies plugged in | T4, T7 |
 | **G6 · It works cut off** | A copy alone keeps serving and writing, and converges when it reconnects | T1, T5, T6 |
 | **G7 · Secure and honest by default** | Signatures always checked, every limit written down | T8 |
@@ -75,7 +76,9 @@
 
 ✍️ **Every entry is signed.** An entry is a key, a value, its author's Ed25519 key, a stamp and a signature. The stamp is a hybrid logical clock: the author's time when it has one, and a counter, always above everything the author has seen — so a write made after seeing another always wins over it, and a device that never learned the time still writes after what it saw.
 
-🏆 **One order decides, everywhere.** For each key, the winning entry is the greatest by stamp, then author, then digest. Every copy applies the same order to the same entries, so every copy picks the same winner, with no one to ask. A removal is just an entry, ranked like any other.
+🏆 **One order decides, everywhere.** For each key, the winning entry is the greatest by stamp, then author, then digest. Every copy applies the same order to the same entries, so every copy picks the same winner, with no one to ask.
+
+🪦 **Removals are yours to shape.** An entry is a value and nothing more: merkv gives it no kind, no removal mark and no lifetime. To remove a key on every copy, write a *tombstone* — a value your application reads as removed —, and merkv orders and carries it like any other: it is the pattern merkv encourages. A *hard removal* takes an entry out of one copy and keeps nothing of it; it is not carried, and the entry stays out only while your policy or validator refuses it — after a revocation every copy sees, for one.
 
 🌳 **A hash tree per collection.** Each collection is summarized by a Merkle tree of fixed fan-out and bounded depth. When two copies meet, they swap roots in their first message; equal roots end it there. Otherwise they descend only into the branches that differ — or, where most of a branch differs, swap a Bloom filter to find the entries — and trade just those.
 
@@ -87,9 +90,37 @@
 
 ---
 
+## 🗺️ The road to 1.0
+
+🗺️ Version 1 is merkv whole: everything above, specified, implemented and tested. It arrives in steps, each closed before the next begins.
+
+| Step | What it brings |
+|---|---|
+| **0.1** | Local collections: signed entries and their one order, collections with their write policies, validators and bounds, the subscription, and the in-memory and on-disk storages |
+| **0.2** | Only what changed travels: the hash tree of each collection, two copies brought in step by comparing roots, writes pushed once, the root restated on a Trickle timer — over egregora, or any overlay you plug in |
+| **0.3** | Refusals answered: the three-message exchange that settles a disagreement between two copies |
+| **1.0** | All of it, with cygnus's table of members running on it |
+
+---
+
 ## 🚧 Status
 
-> 🚧 **Nothing is built yet.** This repository holds merkv's constitution, its catalogue of standards and its tooling; the domains are being specified next, one at a time, through Spec Kit. Running merkv without the standard library, for microcontrollers, is being assessed as a future feature — not promised.
+> 🚧 **0.1 is built: local collections.** Signed entries and their one order, collections with their write policies, validators and bounds, the subscription, and the storages in memory and on disk — specified, implemented and tested, a thousand simulated power cuts included. Copies don't talk to each other yet: that is 0.2. One requirement waits for a real SD card pulled from its power ([field checklist](specs/003-storage/checklists/field.md)). Running merkv without the standard library, for microcontrollers, is being assessed as a future feature — not promised.
+
+```rust
+use merkv::{Config, KeySigner, MemoryStorage, Policy, Signer, Store, SystemClock};
+
+let store = Store::open(MemoryStorage::new(), SystemClock).await?;
+let signer = KeySigner::new(&secret);                 // your 32-byte Ed25519 secret
+let mut key = signer.public_key().to_vec();           // "own key": every member writes under its key
+key.extend_from_slice(b"/net/mtu");
+let mut config = Config::new(collection_id);          // the collection's 32-byte identifier
+config.signer = Some(Box::new(signer));
+config.policy = Box::new(Policy::OwnKey);
+let settings = store.collection(config).await?;
+settings.write(&key, b"1280").await?;
+assert_eq!(settings.read(&key).await?.map(|entry| entry.value().to_vec()), Some(b"1280".to_vec()));
+```
 
 ---
 
@@ -100,6 +131,8 @@
 ```sh
 mise run agent-setup -- <agent>   # Spec Kit's commands for your agent, generated and never tracked
 mise run test                     # the contracts, then the native suites in a container with no route out
+mise run check                    # compile every target, with every feature and with none
+mise run clippy                   # lint the Rust code, warnings as errors
 mise run lint                     # ShellCheck over every script
 mise run spec-status              # what the specifications still ask for
 ```
