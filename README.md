@@ -23,13 +23,13 @@
 
 🔌 Where the data is kept and how it travels are yours to choose. merkv ships an in-memory map and [redb](https://github.com/cberner/redb) for storage, and [iroh](https://github.com/n0-computer/iroh)'s gossip for carrying messages; plug in your own of either. It is built for a small board on a local network as much as for a server: every bound written down, and no clock required.
 
-🐾 It's a sibling of [lynx](https://github.com/vonmusl/lynx), my peer-to-peer VPN, and shares its beliefs. lynx will keep its table of members in it — and so can anything else that needs a few machines to agree on some state without asking anyone's permission.
+🦢 It's a sibling of [cygnus](https://github.com/vonmusl/cygnus), my peer-to-peer VPN, and shares its beliefs. cygnus will keep its table of members in it — and so can anything else that needs a few machines to agree on some state without asking anyone's permission.
 
 ---
 
 ## 🧠 The philosophy
 
-🧠 merkv is built on the same eight beliefs as lynx, carried over to data. Every goal, rule, specification and line of code here answers to them; the [constitution](.specify/memory/constitution.md) states them as tenets T1 to T8.
+🧠 merkv is built on the same eight beliefs as cygnus, carried over to data. Every goal, rule, specification and line of code here answers to them; the [constitution](.specify/memory/constitution.md) states them as tenets T1 to T8.
 
 🏠 **T1 · Your data stays on your machines.** The state your machines share should live on them — copied among them — and not be parked on someone else's computer so they can read it back. The cloud in reverse.
 
