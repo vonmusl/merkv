@@ -38,7 +38,7 @@ It runs the Spec Kit CLI one-off, at the version pinned in `specs/agent-setup.sh
 
 **merkv** — *Mesh Embedded Replicated Key-Value* — is a replicated key-value store: a library that keeps collections of signed entries on every machine that shares them, and brings the copies together by exchanging only what differs. It is a state-based CRDT — a map of last-writer-wins registers ordered by a hybrid logical clock —, it checks every entry's signature, author and value before keeping it, and it answers a refused write with the entry it holds instead.
 
-Its storage and its overlay are interfaces. It ships an in-memory map and redb for storage, and iroh's gossip as the overlay; an application plugs in its own of either, and its own signer and policies. It shares lynx's philosophy — free software, no trusted third party, the owner's sovereignty — and serves lynx's table of members as one of its uses, and the settings and state small devices share as another.
+Its storage and its overlay are interfaces. It ships an in-memory map and redb for storage, and iroh's gossip as the overlay; an application plugs in its own of either, and its own signer and policies. It shares cygnus's philosophy — free software, no trusted third party, the owner's sovereignty — and serves cygnus's table of members as one of its uses, and the settings and state small devices share as another.
 
 There is no code yet: the domains, one specification each, come under `specs/` as they are specified; `README.md` is the introduction; `docs/` has one document per module — the how and the why — and `docs/organization.md` maps every folder and file and holds the rules that cross modules.
 

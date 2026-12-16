@@ -13,8 +13,8 @@ Standards and references are cited by their identifier in [`specs/standards.md`]
 
 ## Philosophy
 
-What merkv believes. The README tells it in prose; these are its tenets. They are lynx's, carried to
-the data a system shares ([LIT-LYNX]).
+What merkv believes. The README tells it in prose; these are its tenets. They are cygnus's, carried to
+the data a system shares ([LIT-CYGNUS]).
 
 - **T1 — Your data stays on your machines.** The state a system shares lives on the machines that
   use it, copied among them, and never parked on someone else's computer — the cloud in reverse.
@@ -501,4 +501,4 @@ violation passes only when justified in *Complexity Tracking* and accepted by th
 day-to-day working rules — commands, code conventions, the PR process — are in
 [`AGENTS.md`](../../AGENTS.md), which is subordinate to this document.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 1.0.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-16

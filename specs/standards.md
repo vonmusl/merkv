@@ -82,4 +82,4 @@
 
 | ID | Document | Edition | Governs here | Access | File |
 |---|---|---|---|---|---|
-| `LIT-LYNX` | lynx — a peer-to-peer VPN on iroh, inspired by Yggdrasil: its constitution and specifications | site, read on 2026-12-15 | The philosophy merkv shares — free software, no trusted third party, the owner's sovereignty — and the shape of its workflow | free (online: github.com/vonmusl/lynx) | — |
+| `LIT-CYGNUS` | cygnus — a peer-to-peer VPN on iroh, inspired by Yggdrasil: its constitution and specifications | site, read on 2026-12-15 | The philosophy merkv shares — free software, no trusted third party, the owner's sovereignty — and the shape of its workflow | free (online: github.com/vonmusl/cygnus) | — |
