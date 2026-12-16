@@ -126,11 +126,18 @@ philosophy and one stack ([LIT-CYGNUS]).
 
 - **Convergence** (`specs/001-entries`, SC-001): eight authors, sixteen keys, a thousand random orders
   with repeats, drawn from a seeded generator of the test's own — no property-testing package.
-- **Crashes** (`specs/003-storage`, SC-002): the test binary starts itself again as a child that
-  stores batches without end; the parent kills it at a random instant, a thousand times, and opens the
-  file after each. Linux, in the test container.
-- **Power loss** on an SD card cannot be made on the bench: it goes to `checklists/field.md` of
-  `specs/003-storage`.
+- **Crashes and power loss** (`specs/003-storage`, SC-002): the on-disk storage runs, in its tests,
+  over a backend of the test's own beneath redb that keeps every write in a volatile cache until it is
+  synced, as an SD card does. A cut at a random operation lets a random part of the cache reach the
+  file — each write whole or cut short, in any order — and nothing more; a sync can also be made to
+  fail, dropping what it was to write. A thousand cuts, seeded so a failing case runs again: after
+  each, the file opens with every confirmed batch and no batch half there. A killed process is the
+  weaker case of the same — its writes stay in the operating system's cache —, so the simulation
+  replaces it.
+- **A failed sync is a failed write**: the batch fails, the collection stays as it was, and the
+  database that failed or panicked is closed and never used again; the next batch opens the file anew.
+- **A real SD card** is still checked by hand, power pulled while batches are stored:
+  `checklists/field.md` of `specs/003-storage`.
 
 ## R11 — The contracts the code brings
 

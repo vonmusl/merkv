@@ -35,11 +35,12 @@ mise run spec-status   # expect: 36 implemented, 0 pending, 0 deviations
 | 4 096 entries applied to a collection on disk | `tests/collections.rs` | under 2 s on a Raspberry Pi 4 | 002 SC-004 |
 | A judgement without keeping | `collection` tests | the same verdict; the collection byte-for-byte the same | 002 SC-005 |
 | A policy changed; `judge_again`; the refused entry offered again | `collection` tests | taken out, published, then refused | 002 User Story 6 |
-| A thousand kills at random instants while batches are stored | `tests/crash.rs` | every batch whole or absent, every confirmed one present | 003 SC-002 |
+| A thousand simulated power cuts at random points while batches are stored | `storage::disk` tests | every batch whole or absent, every confirmed one present | 003 SC-002 |
 | A stored entry altered on disk, then the collection opened | `tests/collections.rs` | refused to open, the key and cause named | 003 FR-004 |
 | Two programs open one file | `tests/collections.rs` | the second refused | 003 FR-006 |
 
 ## On a real board
 
-Durability across a power cut on an SD card is checked by hand, as `specs/003-storage/checklists/field.md`
-will say: store batches in a loop, pull the power, and open the file.
+The bench simulates power cuts beneath redb; a real SD card is still checked by hand, as
+`specs/003-storage/checklists/field.md` will say: store batches in a loop, pull the power, and open the
+file.

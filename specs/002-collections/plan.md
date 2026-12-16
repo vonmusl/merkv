@@ -58,8 +58,9 @@ older exists: a file of another version is refused, naming it.
 byte; BLAKE3 (`blake3` 1.8) in key-derivation mode under `merkv-entry-digest-v1`. Both named only in
 `crypto`. BLAKE3's implementation is unaudited, accepted as 001 AD-01.
 
-**Hosts and networks**: nothing on a network in this step. Durability after a power loss on an SD
-card is confirmed on a real board only: `specs/003-storage/checklists/field.md`.
+**Hosts and networks**: nothing on a network in this step. Durability after a power loss is tested on
+the bench by a volatile backend beneath redb (R10), and confirmed on a real SD card by hand:
+`specs/003-storage/checklists/field.md`.
 
 **Tests**: unit tests in every module; `crates/merkv/tests/` for the crash suite and the end-to-end
 collection on disk; the contracts `cargo-deps.sh` and `wrapped-libraries.sh`, new, in
@@ -146,7 +147,7 @@ plan closes every one.*
 | `specs/001-entries/spec.md` | FR-001 to FR-013 | `[pending]` → `[implemented]`, with their code and tests |
 | `specs/001-entries/spec.md` | AD-01 | new, written with this plan: BLAKE3's unaudited implementation |
 | `specs/002-collections/spec.md` | FR-001 to FR-015 | `[pending]` → `[implemented]` |
-| `specs/003-storage/spec.md` | FR-001 to FR-008 | `[pending]` → `[implemented]`; FR-006's power loss → `checklists/field.md` |
+| `specs/003-storage/spec.md` | FR-001 to FR-008 | `[pending]` → `[implemented]`; a real card's power loss also checked by hand in `checklists/field.md` |
 
 ## Project Structure
 
@@ -188,7 +189,6 @@ crates/merkv/src/storage/memory.rs      # 003: in memory
 crates/merkv/src/storage/disk.rs        # 003: on disk, redb
 crates/merkv/src/runtime/mod.rs         # the driver on tokio
 crates/merkv/src/runtime/writer.rs      # the storage's thread
-crates/merkv/tests/crash.rs             # 003 SC-002
 crates/merkv/tests/collections.rs       # end to end on disk
 tests/spec_format.rs                    # moves into the crate's tests, as its header says
 tests/contracts/cargo-deps.sh           # new
