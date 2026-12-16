@@ -5,7 +5,7 @@
 ## Purpose and Scope
 
 An **entry** is what merkv keeps and replicates: one key of one collection, the value its author wrote
-there — or its removal —, the author's key, a **stamp**, and the author's signature over all of it.
+there, the author's key, a **stamp**, and the author's signature over all of it.
 Every copy of a collection decides from the entries alone which one wins for each key, by **one total
 order** that every copy applies alike: by stamp, then by author key, then by digest. A stamp is a
 hybrid logical clock — the writer's time where it has one, and a counter —, so a write made after
@@ -13,18 +13,25 @@ seeing another wins over it, with or without a clock. Keeping the greater of two
 commutative, associative and idempotent, so copies converge whatever the order in which entries
 arrive, and however often.
 
+An entry is a value and nothing more: it carries no kind, no mark of removal and no lifetime
+(maintainer, 2026-12-16). An application removes a key on every copy by writing a **tombstone** — a
+value it reads as removed —, which merkv orders and carries like any other, and which merkv
+encourages; it takes an entry out of one copy by a **hard removal** (`specs/002-collections`). Expiry,
+where an application wants one, is the application's too, built on the stamp each entry carries.
+
 This domain says what an entry is, how it is encoded, signed and stamped, how two entries compare, and
 what makes an entry well formed on its own. Whether an entry may be kept — its author's right to the
 key, and its value — is the collection's to judge (`specs/002-collections`).
 
 **In scope**: the fields of an entry and their bounds; its canonical encoding; its signature, and the
-context it is signed under; its digest; the stamp, and how a writer chooses it; the order; the merge;
-removals; an author's equivocation and its proof; an entry's lifetime; the checks an entry passes on
+context it is signed under; its digest; the stamp, the copy's clock, and how a writer chooses a stamp; the order;
+the merge; an author's equivocation and its proof; the checks an entry passes on
 its own, and their order; the errors.
 
 **Out of scope**: who may write which key, a value's validity, keeping and reading entries, the bound
 of a collection and the events it publishes (`specs/002-collections`); where entries are kept
-(`specs/003-storage`); exchanging entries between copies, which a later domain specifies.
+(`specs/003-storage`); hard removal (`specs/002-collections`); tombstones and expiry, which are the
+application's; exchanging entries between copies, which a later domain specifies.
 
 ## Normative References
 
@@ -35,7 +42,7 @@ of a collection and the events it publishes (`specs/002-collections`); where ent
 | `BLAKE3` | The digest of an entry |
 | `RFC-8949` | The deterministic encoding an entry is signed, hashed and carried in |
 | `LIT-HLC` | The stamp: the writer's time where it has one, and a counter |
-| `LIT-LAMPORT` | A write ordered after every write its writer has seen |
+| `LIT-LAMPORT` | A write ordered after every write its copy has kept |
 | `LIT-CRDT` | The merge: the greater entry kept, whatever the order and however often |
 | `LIT-CRDT-BFT` | An author's equivocation; every entry checked before it is kept |
 | `NIST-800-53` | Bounds on what an entry can make a copy do, input validation, error handling |
@@ -60,8 +67,9 @@ copies in a thousand random orders, with repeats; every copy ends with the same 
    greater digest
 2. **Given** the same entries in any order and any number of times, **When** they are applied, **Then**
    every copy holds the same winner
-3. **Given** a removal greater than the value held, **When** it is applied, **Then** the key reads as
-   absent; **and When** a greater value is written afterwards, **Then** the key reads as that value
+3. **Given** a tombstone — a value the application reads as removed — greater than the value held,
+   **When** it is applied, **Then** it wins like any value; **and When** a greater value is written
+   afterwards, **Then** that value wins
 
 ---
 
@@ -82,7 +90,7 @@ copy.
 1. **Given** a writer that has seen a stamp for a key, **When** it writes that key, **Then** its
    stamp is greater than the one seen
 2. **Given** a writer with no clock, **When** it writes twice, **Then** each stamp is greater than its
-   last one and than every stamp it has seen for the key
+   last one and than every stamp the copy has kept
 3. **Given** a copy with a clock, **When** an entry arrives stamped further ahead of that clock than
    the future bound, **Then** it is refused, naming the stamp and the bound
 
@@ -137,23 +145,22 @@ author kept.
 
 ---
 
-### User Story 5 - Entries that are not renewed age out (Priority: P2)
+### User Story 5 - A write after a hard removal still wins (Priority: P2)
 
-A collection holds records that their authors must renew — a VPN's table of members, the presence of
-devices on a network. An author that stops renewing its entry, because it left or broke, does not
-leave it there for ever.
+A copy takes an entry out by a hard removal, and later writes the same key. If the removed entry comes
+back from another copy, the new write still wins over it: the copy's clock remembers what it kept.
 
-**Why this priority**: a collection with a bound fills with the records of authors who are gone, and
-then refuses the ones who arrive.
+**Why this priority**: a write the application made last must not lose to an entry it had already
+seen and removed.
 
-**Independent Test**: write an entry with a lifetime; stop renewing it; see every copy drop it once
-the lifetime has passed, and the key read as absent.
+**Independent Test**: keep an entry stamped an hour ahead of a copy with no clock; take it out by a
+hard removal; write the key; apply the removed entry again; see the new write win.
 
 **Acceptance Scenarios**:
 
-1. **Given** an entry whose lifetime has passed, **When** a copy judges the time, **Then** it drops
-   the entry and tells the application
-2. **Given** an entry whose lifetime has passed, **When** it arrives, **Then** it is refused
+1. **Given** a copy that kept an entry and then removed it, **When** it writes the same key, **Then**
+   the new stamp is greater than the removed entry's
+2. **Given** that write held, **When** the removed entry arrives again, **Then** the write wins
 
 ### Edge Cases
 
@@ -194,11 +201,11 @@ the lifetime has passed, and the key read as absent.
   - **Standard**: [LIT-CRDT] (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-007** `[pending]` — The system MUST stamp a write of its own author with, as time, the largest of the writer's clock when it is set, the time of the writer's last stamp, and the time of every stamp it holds or has seen for that key; and, as counter, zero when that time is above every such stamp's time, or one above the greatest counter among those with that time — moving the time one microsecond forward, with the counter at zero, when the counter would pass its maximum.
+- **FR-007** `[pending]` — The system MUST keep, for each collection, the copy's clock — the greatest stamp among those it has written and kept, kept on after the entries themselves are gone —; and stamp a write with, as time, the larger of the writer's clock when it is set and the copy's clock's time; and, as counter, zero when that time is above the copy's clock's, or one above the copy's clock's counter — moving the time one microsecond forward, with the counter at zero, when the counter would pass its maximum.
   - **Standard**: [LIT-HLC] · [LIT-LAMPORT] (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-008** `[pending]` — The system MUST stamp and order entries with no clock at all, a writer whose clock is not set taking its time from the stamps it has seen; and never read a clock to decide which of two entries wins.
+- **FR-008** `[pending]` — The system MUST stamp and order entries with no clock at all, a writer whose clock is not set taking its time from the copy's clock; and never read a clock to decide which of two entries wins.
   - **Standard**: [LIT-HLC] (clause not verified)
   - **Code**: —
   - **Test**: —
@@ -206,7 +213,7 @@ the lifetime has passed, and the key read as absent.
   - **Standard**: [LIT-HLC] · [NIST-800-53] SI-10 (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-010** `[pending]` — The system MUST represent a removal as an entry with no value, signed, stamped and ordered like any other; and read a key whose winning entry is a removal as absent.
+- **FR-010** `[pending]` — The system MUST give every entry one meaning — a value for its key —, with no kind, no mark of removal and no lifetime; order and carry a tombstone the application writes like any value; and leave tombstones and expiry to the application (maintainer, 2026-12-16).
   - **Standard**: [LIT-CRDT] (clause not verified)
   - **Code**: —
   - **Test**: —
@@ -214,15 +221,11 @@ the lifetime has passed, and the key read as absent.
   - **Standard**: [LIT-CRDT-BFT] (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-012** `[pending]` — The system MUST [NEEDS CLARIFICATION: may an entry carry a lifetime after which every copy drops it — so that a collection of records that must be renewed does not fill with those of authors who are gone —; and if so, how does a copy with no clock judge that a lifetime has passed, and how long does a copy keep a removal?].
-  - **Standard**: —
-  - **Code**: —
-  - **Test**: —
-- **FR-013** `[pending]` — The system MUST check an entry in this order, refusing it at the first check it fails: its size and fields (FR-001), its encoding (FR-002), its collection, its stamp against the future bound (FR-009), its signature (FR-003), and the proofs of equivocation held (FR-011); so that the cheapest checks come first and no signature is verified for an entry that a bound already refuses.
+- **FR-012** `[pending]` — The system MUST check an entry in this order, refusing it at the first check it fails: its size and fields (FR-001), its encoding (FR-002), its collection, its stamp against the future bound (FR-009), its signature (FR-003), and the proofs of equivocation held (FR-011); so that the cheapest checks come first and no signature is verified for an entry that a bound already refuses.
   - **Standard**: [NIST-800-53] SC-5 · [NIST-800-53] SI-10 (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-014** `[pending]` — The system MUST report every failure of this domain as a typed error of its module that says the operation — encode, decode, sign, verify, stamp, compare —, the entry's collection, key and author where they are known, the cause, and the limit or value involved.
+- **FR-013** `[pending]` — The system MUST report every failure of this domain as a typed error of its module that says the operation — encode, decode, sign, verify, stamp, compare —, the entry's collection, key and author where they are known, the cause, and the limit or value involved.
   - **Standard**: [NIST-800-53] SI-11 (clause not verified)
   - **Code**: —
   - **Test**: —
@@ -237,8 +240,7 @@ the lifetime has passed, and the key read as absent.
 | Author | 32 bytes | the author's Ed25519 public key, which signs the entry |
 | Time | 8 bytes | the stamp's time, in microseconds since 1970 in UTC |
 | Counter | 4 bytes | the stamp's counter |
-| Kind | 1 byte | `0` for a value, `1` for a removal |
-| Value | 0 to 65 536 bytes | the value; absent in a removal |
+| Value | 0 to 65 536 bytes | the value |
 | Signature | 64 bytes | Ed25519, by the author, over `merkv-entry-v1`, a zero byte, and the encoding of every field above |
 
 ### Limits
@@ -251,9 +253,12 @@ the lifetime has passed, and the key read as absent.
 
 ### Key Entities
 
-- **Entry**: one key's value, or its removal, written by one author, stamped and signed.
-- **Stamp**: a time and a counter; the time is the writer's clock where it has one, or the greatest it
-  has seen.
+- **Entry**: one key's value, written by one author, stamped and signed.
+- **Stamp**: a time and a counter; the time is the writer's clock where it has one, or the copy's
+  clock's.
+- **Copy's clock**: the greatest stamp a copy has written or kept in a collection; it outlives the
+  entries.
+- **Tombstone**: a value an application writes and reads as removed; to merkv, a value like any other.
 - **Author**: the Ed25519 key that signs an entry; who may write which key is the collection's policy.
 - **Digest**: the hash of a whole entry, the order's last tie-break and the entry's name.
 - **Proof of equivocation**: two entries of one author for one key under one stamp, with different
@@ -278,7 +283,9 @@ the lifetime has passed, and the key read as absent.
   hands it (`specs/002-collections`), and never holds a key it made.
 - A writer whose clock runs further ahead of the others than the future bound stamps entries the
   others refuse until their clocks catch up; a clock within the bound loses nothing.
-- A stamp orders writes; it says nothing anyone should trust about when a write happened.
+- A stamp orders writes. Its time is the writer's word for when it wrote, bounded by the future bound,
+  and an application may build on it — an expiry of its own, for one — knowing that a writer with no
+  clock stamps the times it has seen.
 - The bytes of an entry are readable by every copy that holds it and by whoever reads the storage:
   merkv signs, and does not hide.
 

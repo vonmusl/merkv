@@ -17,10 +17,12 @@ entries with other copies belongs to a later domain, which asks this domain's ju
 keeps or passes anything on.
 
 **In scope**: the collection's identifier, its configuration and its validation; the writer policies
-merkv offers, and the interface of an application's own; the validator; the signer; writing and
-removing a key; applying an entry that came from elsewhere, and the verdict; judging an entry without
+merkv offers, and the interface of an application's own; the validator; the signer; writing a
+key; the hard removal of an entry; applying an entry that came from elsewhere, and the verdict; judging an entry without
 keeping it; judging the held entries again; reading by key and by prefix; the bounds of entries and
-bytes; the subscription and its events; the errors.
+bytes; the subscription and its events; the errors. Tombstones — values an application writes and
+reads as removed — and expiry are the application's, built on what this domain offers (maintainer,
+2026-12-16).
 
 **Out of scope**: the entry, its stamp, its order and the checks it passes on its own
 (`specs/001-entries`); where entries are kept, and how they survive a restart (`specs/003-storage`);
@@ -41,18 +43,20 @@ exchanging entries between copies, which a later domain specifies.
 ### User Story 1 - A device writes and reads its own settings (Priority: P1)
 
 An application opens a collection of settings with a signer for its device's key and a policy that
-lets that key write every key. It writes a setting, reads it back, removes it, and reads it as absent.
+lets that key write every key. It writes a setting, reads it back, takes it out by a hard
+removal, and reads it as absent.
 
 **Why this priority**: keeping and reading a value is what every use of merkv starts with.
 
 **Independent Test**: open a collection on the in-memory storage with a throwaway key; write
-`net/mtu` = `1280`; read it back with its author and stamp; remove it; read it as absent.
+`net/mtu` = `1280`; read it back with its author and stamp; take it out by a hard removal; read it as absent.
 
 **Acceptance Scenarios**:
 
 1. **Given** an open collection with a signer the policy allows, **When** the application writes a
    key, **Then** reading the key gives the value, the signer's key as author, and the stamp
-2. **Given** a key written, **When** the application removes it, **Then** reading it gives absent
+2. **Given** a key written, **When** the application takes it out by a hard removal, **Then** reading
+   it gives absent, and the storage holds nothing of it
 3. **Given** a value the validator refuses, **When** the application writes it, **Then** the write
    fails with the validator's reason, nothing is signed and nothing is kept
 
@@ -112,7 +116,7 @@ settings — and keeps it current without asking again.
 late when something did.
 
 **Independent Test**: subscribe to a collection of a hundred entries; see the hundred first, then
-each write, removal and refusal as it happens, in order, none twice and none missing.
+each write, hard removal and refusal as it happens, in order, none twice and none missing.
 
 **Acceptance Scenarios**:
 
@@ -129,7 +133,7 @@ A collection at its bound refuses the entries of new keys, and still takes every
 keys it holds.
 
 **Why this priority**: an unbounded collection is a denial of service waiting for an author with many
-keys; a bounded one that refused renewals would freeze.
+keys; a bounded one that refused newer entries of the keys it holds would freeze.
 
 **Independent Test**: fill a collection to its bound; apply an entry of a new key and a newer entry
 of a held key; see the first refused, with the application told, and the second kept.
@@ -158,8 +162,10 @@ other's kept.
 **Acceptance Scenarios**:
 
 1. **Given** held entries an author wrote, **When** the policy stops allowing that author and the
-   application asks for a new judgement, **Then** those entries are dropped, and every subscriber sees
-   each dropped
+   application asks for a new judgement, **Then** those entries are taken out by a hard removal, and
+   every subscriber sees each, with the reason
+2. **Given** those entries taken out, **When** one arrives again from a copy that still holds it,
+   **Then** it is refused
 
 ---
 
@@ -181,9 +187,13 @@ give, and the collection unchanged.
 
 ### Edge Cases
 
-- Writing a key with the value it already holds writes a new entry with a newer stamp: renewing a
-  record is a write.
-- Removing a key that holds nothing writes a removal, which wins over an older value not yet received.
+- Writing a key with the value it already holds writes a new entry with a newer stamp.
+- An application that removes a key on every copy writes a tombstone — a value it reads as removed —:
+  the policy and the validator judge it, and merkv keeps, orders and carries it, like any value.
+- A hard removal of a key the copy does not hold changes nothing, and says so.
+- A hard-removed entry comes back from any copy that still holds it, unless the policy or the
+  validator now refuses it; a write the application made after the removal still wins over it
+  (`specs/001-entries`, FR-007).
 - A policy or a validator that fails to answer has refused.
 - A write the collection's own policy refuses fails before anything is signed.
 - Opening a collection whose identifier is already open on the copy fails.
@@ -198,7 +208,7 @@ give, and the collection unchanged.
   - **Standard**: [NIST-800-53] SI-10 (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-002** `[pending]` — The system MUST take as writer policy any implementation of an interface it declares, which, given an author's key, a key and whether the entry is a value or a removal, allows the write or refuses it with a reason; and treat a policy that fails to answer as a refusal.
+- **FR-002** `[pending]` — The system MUST take as writer policy any implementation of an interface it declares, which, given an author's key and a key, allows the write or refuses it with a reason; and treat a policy that fails to answer as a refusal.
   - **Standard**: [LIT-CRDT-BFT] (clause not verified)
   - **Code**: —
   - **Test**: —
@@ -206,7 +216,7 @@ give, and the collection unchanged.
   - **Standard**: —
   - **Code**: —
   - **Test**: —
-- **FR-004** `[pending]` — The system MUST take as validator any implementation of an interface it declares, which, given a key and a value, accepts the value or refuses it with a reason; validate no removal; treat a validator that fails to answer as a refusal; and accept every value of a collection given no validator.
+- **FR-004** `[pending]` — The system MUST take as validator any implementation of an interface it declares, which, given the whole entry — its key, value, author and stamp —, accepts it or refuses it with a reason; treat a validator that fails to answer as a refusal; and accept every value of a collection given no validator.
   - **Standard**: [ETSI-303-645] §5.13-1 · [NIST-800-53] SI-10 (clause not verified)
   - **Code**: —
   - **Test**: —
@@ -218,11 +228,11 @@ give, and the collection unchanged.
   - **Standard**: —
   - **Code**: —
   - **Test**: —
-- **FR-007** `[pending]` — The system MUST remove a key the application gives by writing a removal for it as FR-006 writes a value, whether or not the key holds an entry.
+- **FR-007** `[pending]` — The system MUST offer the hard removal of a key the application gives: take its entry out of the copy — out of memory and out of the storage, in one batch (`specs/003-storage`) —, keeping nothing of it but the copy's clock (`specs/001-entries`, FR-007); send nothing to any other copy; publish it; change nothing, and say so, when the key holds nothing; and take the entry again, like any other, when it arrives and the policy and the validator allow it (maintainer, 2026-12-16).
   - **Standard**: [LIT-CRDT] (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-008** `[pending]` — The system MUST apply an entry that came from elsewhere by checking it on its own (`specs/001-entries`, FR-013), then against the collection's identifier, the policy, the validator and the bounds, then by the order against the entry held; and give back a verdict — *kept*, with the new winner; *not greater*, with the entry held; or *refused*, with the check that failed and its reason —, publishing every entry kept and every refusal.
+- **FR-008** `[pending]` — The system MUST apply an entry that came from elsewhere by checking it on its own (`specs/001-entries`, FR-012), then against the collection's identifier, the policy, the validator and the bounds, then by the order against the entry held; and give back a verdict — *kept*, with the new winner; *not greater*, with the entry held; or *refused*, with the check that failed and its reason —, publishing every entry kept and every refusal.
   - **Standard**: [LIT-CRDT] · [LIT-CRDT-BFT] (clause not verified)
   - **Code**: —
   - **Test**: —
@@ -230,19 +240,19 @@ give, and the collection unchanged.
   - **Standard**: [LIT-CRDT-BFT] (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-010** `[pending]` — The system MUST, when the application says its policy or its validator changed, judge every held entry again by them, drop each one they now refuse, and publish each drop, with the reason.
+- **FR-010** `[pending]` — The system MUST, when the application says its policy or its validator changed, judge every held entry again by them, take each one they now refuse out by a hard removal (FR-007), and publish each, with the reason.
   - **Standard**: [LIT-CRDT-BFT] (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-011** `[pending]` — The system MUST read a key, giving its value, its author and its stamp, or absent when the key holds no entry or a removal; read the keys under a prefix in the order of their bytes, one page at a time within the bound of the table *Limits*, each page saying where the next one starts; and give the number of keys that hold a value.
+- **FR-011** `[pending]` — The system MUST read a key, giving its value, its author and its stamp, or absent when the key holds no entry; read the keys under a prefix in the order of their bytes, one page at a time within the bound of the table *Limits*, each page saying where the next one starts; and give the number of keys held.
   - **Standard**: —
   - **Code**: —
   - **Test**: —
-- **FR-012** `[pending]` — The system MUST hold no more entries, removals included, and no more bytes of entries than the collection's bounds; refuse an entry of a new key that would pass either bound, telling the application once for that key, with the key and the bound; and keep a newer entry of a held key whenever the bytes after the replacement stay within the bound.
+- **FR-012** `[pending]` — The system MUST hold no more entries and no more bytes of entries than the collection's bounds; refuse an entry of a new key that would pass either bound, telling the application once for that key, with the key and the bound; and keep a newer entry of a held key whenever the bytes after the replacement stay within the bound.
   - **Standard**: [NIST-800-53] SC-5 (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-013** `[pending]` — The system MUST offer a collection as a subscription that delivers every entry held first, then each change as it happens — an entry kept, replaced, removed or dropped, a refusal, an equivocation found —, in the order the copy made them, none twice and none missing; and end a subscription whose subscriber falls further behind than the bound of the table *Limits*, saying why, without holding back the others.
+- **FR-013** `[pending]` — The system MUST offer a collection as a subscription that delivers every entry held first, then each change as it happens — an entry kept or replaced, an entry taken out by a hard removal with the reason, a refusal, an equivocation found —, in the order the copy made them, none twice and none missing; and end a subscription whose subscriber falls further behind than the bound of the table *Limits*, saying why, without holding back the others.
   - **Standard**: —
   - **Code**: —
   - **Test**: —
@@ -259,7 +269,7 @@ give, and the collection unchanged.
 
 | Limit | Value |
 |---|---|
-| Entries a collection holds, removals included | 4 096 by default, configurable from 1 to 1 048 576 |
+| Entries a collection holds | 4 096 by default, configurable from 1 to 1 048 576 |
 | Bytes of entries a collection holds | 16 MiB by default, configurable up to 4 GiB |
 | Keys in one page of a read by prefix | 256 by default, configurable from 1 to 4 096 |
 | Changes waiting for one subscriber | 1 024; a subscriber further behind is ended |
@@ -271,6 +281,10 @@ give, and the collection unchanged.
 - **Writer policy**: who may write which key; the owner's rule, plugged in.
 - **Validator**: what a valid value is; the application's rule, plugged in.
 - **Signer**: the application's key, behind an interface, that signs the application's own writes.
+- **Hard removal**: an entry taken out of one copy, nothing of it kept but the copy's clock; not
+  carried to any other copy.
+- **Tombstone**: a value an application writes and reads as removed; merkv's to carry, the
+  application's to mean.
 - **Verdict**: what applying or judging an entry gives: kept, not greater, or refused with its reason.
 - **Subscription**: the whole collection, then each change as it happens.
 

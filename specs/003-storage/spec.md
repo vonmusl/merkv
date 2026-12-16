@@ -119,7 +119,7 @@ the shipped storages pass; see it pass.
 
 ### Functional Requirements
 
-- **FR-001** `[pending]` — The system MUST reach storage only through an interface it declares, which loads everything a collection keeps when the collection opens, and stores one batch at a time atomically — the entries to keep, the keys to drop, the proofs of equivocation and the writer's last stamp —; and do no input or output of its own outside the storages it ships.
+- **FR-001** `[pending]` — The system MUST reach storage only through an interface it declares, which loads everything a collection keeps when the collection opens, and stores one batch at a time atomically — the entries to keep, the keys to drop — those a hard removal or a new judgement took out (`specs/002-collections`, FR-007, FR-010) —, the proofs of equivocation and the copy's clock —; and do no input or output of its own outside the storages it ships.
   - **Standard**: —
   - **Code**: —
   - **Test**: —
@@ -127,11 +127,11 @@ the shipped storages pass; see it pass.
   - **Standard**: [NIST-800-53] SI-11 (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-003** `[pending]` — The system MUST store an entry as its canonical encoding (`specs/001-entries`, FR-002) and nothing else, the proofs of equivocation as their two entries, and the writer's last stamp of each collection, so that a writer with no clock stamps above everything it wrote before a restart.
+- **FR-003** `[pending]` — The system MUST store an entry as its canonical encoding (`specs/001-entries`, FR-002) and nothing else, the proofs of equivocation as their two entries, and the copy's clock of each collection (`specs/001-entries`, FR-007), so that a writer with no clock stamps above everything the copy wrote or kept before a restart, removed entries included; and keep nothing of an entry a hard removal took out but that clock.
   - **Standard**: [RFC-8949] §4.2 (clause not verified)
   - **Code**: —
   - **Test**: —
-- **FR-004** `[pending]` — The system MUST, when a collection opens, check every stored entry on its own (`specs/001-entries`, FR-013, the future bound left out) and against the collection's identifier; refuse to open the collection when one does not check, naming its key and the cause; and judge every stored entry by the policy and the validator as a policy change does (`specs/002-collections`, FR-010).
+- **FR-004** `[pending]` — The system MUST, when a collection opens, check every stored entry on its own (`specs/001-entries`, FR-012, the future bound left out) and against the collection's identifier; refuse to open the collection when one does not check, naming its key and the cause; and judge every stored entry by the policy and the validator as a policy change does (`specs/002-collections`, FR-010).
   - **Standard**: [NIST-800-53] SI-10 (clause not verified)
   - **Code**: —
   - **Test**: —
@@ -157,8 +157,8 @@ the shipped storages pass; see it pass.
 - **Storage**: where a copy keeps its collections; an interface, with an in-memory and an on-disk
   implementation shipped.
 - **Batch**: everything one change keeps and drops, stored whole or not at all.
-- **Writer's last stamp**: the greatest stamp the copy's own author made in a collection, kept so that
-  stamps keep growing across restarts.
+- **Copy's clock**: the greatest stamp the copy wrote or kept in a collection, stored with it so
+  that stamps keep rising across restarts and hard removals.
 
 ## Success Criteria *(mandatory)*
 
