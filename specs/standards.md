@@ -64,8 +64,8 @@
 | ID | Document | Edition | Governs here | Access | File |
 |---|---|---|---|---|---|
 | `LIT-REDB` | redb — project documentation: an embedded key-value store in pure Rust, ACID, copy-on-write B-trees | 5.0.1, read on 2026-12-15 | The on-disk storage backend merkv ships | free (online: docs.rs/redb, github.com/cberner/redb) | — |
-| `LIT-EGREGOR` | egregor — the family's overlay: specification and constitution (github.com/vonmusl/egregor) | master, 2026 | The overlay merkv ships: it links only the members the network layer admitted, and checks each message's author and signature before it relays it | free (online: github.com/vonmusl/egregor) | — |
-| `LIT-IROH-GOSSIP` | n0 — *iroh-gossip*: HyParView membership and PlumTree broadcast over iroh connections, per topic | 0.103.0, read on 2026-12-15 | An overlay an application may plug in instead of egregor: what it carries, whom it talks to, and that it relays a message before the application sees it | free (online: docs.rs/iroh-gossip) | — |
+| `LIT-EGREGORA` | egregora — the family's overlay: specification and constitution (github.com/vonmusl/egregora) | master, 2026 | The overlay merkv ships: it links only the members the network layer admitted, and checks each message's author and signature before it relays it | free (online: github.com/vonmusl/egregora) | — |
+| `LIT-IROH-GOSSIP` | n0 — *iroh-gossip*: HyParView membership and PlumTree broadcast over iroh connections, per topic | 0.103.0, read on 2026-12-15 | An overlay an application may plug in instead of egregora: what it carries, whom it talks to, and that it relays a message before the application sees it | free (online: docs.rs/iroh-gossip) | — |
 
 ---
 
@@ -83,4 +83,4 @@
 
 | ID | Document | Edition | Governs here | Access | File |
 |---|---|---|---|---|---|
-| `LIT-LYNX` | lynx — a peer-to-peer VPN on iroh, inspired by Yggdrasil: its constitution and specifications | site, read on 2026-12-15 | The philosophy merkv shares — free software, no trusted third party, the owner's sovereignty — and the shape of its workflow | free (online: github.com/vonmusl/lynx) | — |
+| `LIT-CYGNUS` | cygnus — a peer-to-peer VPN on iroh, inspired by Yggdrasil: its constitution and specifications | site, read on 2026-12-15 | The philosophy merkv shares — free software, no trusted third party, the owner's sovereignty — and the shape of its workflow | free (online: github.com/vonmusl/cygnus) | — |

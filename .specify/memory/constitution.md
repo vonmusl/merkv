@@ -13,8 +13,8 @@ Standards and references are cited by their identifier in [`specs/standards.md`]
 
 ## Philosophy
 
-What merkv believes. The README tells it in prose; these are its tenets. They are lynx's, carried to
-the data a system shares ([LIT-LYNX]).
+What merkv believes. The README tells it in prose; these are its tenets. They are cygnus's, carried to
+the data a system shares ([LIT-CYGNUS]).
 
 - **T1 — Your data stays on your machines.** The state a system shares lives on the machines that
   use it, copied among them, and never parked on someone else's computer — the cloud in reverse.
@@ -50,7 +50,7 @@ What merkv sets out to do, each because of the tenets it names.
   is the owner's policy, and a copy that refuses a write answers why, with what it holds instead.
   *From T2, T3, T8.*
 - **G4 — Any storage, any overlay.** Where the data is kept and what carries the messages are
-  interfaces: in memory or on disk, over egregor or another overlay, on a server or on a small
+  interfaces: in memory or on disk, over egregora or another overlay, on a server or on a small
   board. *From T4, T6, T7.*
 - **G5 — A foundation, not a product.** A library of mechanisms with pluggable policies, free
   software, on which anyone builds what they need — a VPN's table of members, the settings a set of
@@ -93,7 +93,7 @@ overlay. It does nothing else.
   without the standard library is decided by its own assessment, and is not promised here.
 - **Mechanisms in the library, policies plugged in.** The storage, the overlay, the signer, who may
   write which key and what a valid value is are interfaces the application implements, or defaults
-  merkv ships: an in-memory map and redb ([LIT-REDB]) for storage, and egregor ([LIT-EGREGOR]) for the
+  merkv ships: an in-memory map and redb ([LIT-REDB]) for storage, and egregora ([LIT-EGREGORA]) for the
   overlay — the only overlay merkv ships; another, iroh's gossip among them, is the application's to
   plug in through the same interface.
 - **Configuration is typed.** merkv defines its configuration as structures and receives them filled
@@ -508,4 +508,4 @@ violation passes only when justified in *Complexity Tracking* and accepted by th
 day-to-day working rules — commands, code conventions, the PR process — are in
 [`AGENTS.md`](../../AGENTS.md), which is subordinate to this document.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-16
+**Version**: 2.0.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-16

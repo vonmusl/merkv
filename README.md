@@ -22,15 +22,15 @@
 
 🧩 It's a CRDT, a map of last-writer-wins registers, with one order every copy applies alike — so the copies converge whatever order the writes arrive in. A copy that refuses a write doesn't stay quiet: it answers with the reason and the entry it holds instead, and the disagreement is over in at most three messages.
 
-🔌 Where the data is kept and how it travels are yours to choose. merkv ships an in-memory map and [redb](https://github.com/cberner/redb) for storage, and [egregor](https://github.com/vonmusl/egregor), the family's overlay, for carrying messages; plug in your own of either — iroh's gossip, or anything else that carries messages. It is built for a small board on a local network as much as for a server: every bound written down, and no clock required.
+🔌 Where the data is kept and how it travels are yours to choose. merkv ships an in-memory map and [redb](https://github.com/cberner/redb) for storage, and [egregora](https://github.com/vonmusl/egregora), the family's overlay, for carrying messages; plug in your own of either — iroh's gossip, or anything else that carries messages. It is built for a small board on a local network as much as for a server: every bound written down, and no clock required.
 
-🐾 It's a sibling of [lynx](https://github.com/vonmusl/lynx), my peer-to-peer VPN, and shares its beliefs. lynx will keep its table of members in it — and so can anything else that needs a few machines to agree on some state without asking anyone's permission.
+🦢 It's a sibling of [cygnus](https://github.com/vonmusl/cygnus), my peer-to-peer VPN, and shares its beliefs. cygnus will keep its table of members in it — and so can anything else that needs a few machines to agree on some state without asking anyone's permission.
 
 ---
 
 ## 🧠 The philosophy
 
-🧠 merkv is built on the same eight beliefs as lynx, carried over to data. Every goal, rule, specification and line of code here answers to them; the [constitution](.specify/memory/constitution.md) states them as tenets T1 to T8.
+🧠 merkv is built on the same eight beliefs as cygnus, carried over to data. Every goal, rule, specification and line of code here answers to them; the [constitution](.specify/memory/constitution.md) states them as tenets T1 to T8.
 
 🏠 **T1 · Your data stays on your machines.** The state your machines share should live on them — copied among them — and not be parked on someone else's computer so they can read it back. The cloud in reverse.
 
@@ -59,7 +59,7 @@
 | **G1 · Every copy the same, in the end** | Copies that have seen the same writes hold the same values, chosen by one order, with nobody to ask | T2, T5 |
 | **G2 · Only what changed travels** | Two copies in step exchange one hash; two that differ exchange only the difference | T6, T7 |
 | **G3 · Writes their owner allows** | Every value signed by its author; who may write what is the owner's policy; a refusal comes with its reasons | T2, T3, T8 |
-| **G4 · Any storage, any overlay** | In memory or on disk, over egregor or anything else that carries messages | T4, T6, T7 |
+| **G4 · Any storage, any overlay** | In memory or on disk, over egregora or anything else that carries messages | T4, T6, T7 |
 | **G5 · A foundation, not a product** | Mechanisms in the library, policies plugged in | T4, T7 |
 | **G6 · It works cut off** | A copy alone keeps serving and writing, and converges when it reconnects | T1, T5, T6 |
 | **G7 · Secure and honest by default** | Signatures always checked, every limit written down | T8 |
@@ -97,9 +97,9 @@
 | Step | What it brings |
 |---|---|
 | **0.1** | Local collections: signed entries and their one order, collections with their write policies, validators and bounds, the subscription, and the in-memory and on-disk storages |
-| **0.2** | Only what changed travels: the hash tree of each collection, two copies brought in step by comparing roots, writes pushed once, the root restated on a Trickle timer — over egregor, or any overlay you plug in |
+| **0.2** | Only what changed travels: the hash tree of each collection, two copies brought in step by comparing roots, writes pushed once, the root restated on a Trickle timer — over egregora, or any overlay you plug in |
 | **0.3** | Refusals answered: the three-message exchange that settles a disagreement between two copies |
-| **1.0** | All of it, with lynx's table of members running on it |
+| **1.0** | All of it, with cygnus's table of members running on it |
 
 ---
 

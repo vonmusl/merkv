@@ -16,19 +16,19 @@ memory and on disk. Nothing travels between copies yet: that is step 0.2. The co
 with no input or output; a driver on tokio runs it, signs on the blocking pool, and stores on a thread
 of its own, gathering the changes that arrive while a batch is in flight into the next one. The
 encoding is merkv's own code for the one subset of RFC 8949 an entry uses; Ed25519 and BLAKE3 come from
-the crates lynx locks; the disk is redb.
+the crates cygnus locks; the disk is redb.
 
 ## Questionnaire of design decisions
 
 Planning opens with these questions. Under the maintainer's standing rule of 2026-12-16, each is
-answered first from the designs the maintainer pointed to and from lynx's principles, which come
+answered first from the designs the maintainer pointed to and from cygnus's principles, which come
 first; only what those leave open goes to the maintainer, and no code is written before the answers.
 
 | # | Question | Answer | From |
 |---|---|---|---|
 | 1 | BLAKE3's Rust implementation has no public audit: may it enter? | **Yes** (maintainer, 2026-12-16): Accepted Deviation AD-01 of `specs/001-entries` | R3 |
 | 2 | One crate or several? | One crate, `merkv`, of modules, with the `disk` and `tokio` features | R1 |
-| 3 | Which Ed25519? | `ed25519-dalek` 3, verified strictly — lynx's | R2 |
+| 3 | Which Ed25519? | `ed25519-dalek` 3, verified strictly — cygnus's | R2 |
 | 4 | Which encoder for RFC 8949? | merkv's own, for the subset an entry uses; strict decoding | R4 |
 | 5 | When has a copy a clock? | When the clock it is given says so; the default gives none before 2026-01-01 | R5 |
 | 6 | How does a core with no input or output keep entries only once stored, and stay fast on an SD card? | A driver on tokio; one batch in flight per collection; group commit | R6 |
@@ -43,11 +43,11 @@ first; only what those leave open goes to the maintainer, and no code is written
 
 | Crate | For | Reason | Audit |
 |---|---|---|---|
-| `ed25519-dalek` 3 (`zeroize`) | the signature of every entry | reliability; the version lynx locks | Quarkslab, 2019 (partial) |
+| `ed25519-dalek` 3 (`zeroize`) | the signature of every entry | reliability; the version cygnus locks | Quarkslab, 2019 (partial) |
 | `blake3` 1.8 (`std`) | the digest of every entry | reliability; the constitution's hash | none known — 001 AD-01 |
 | `redb` 5.0.1 | the on-disk storage, feature `disk` | reliability: a transactional engine is not ours to write | none known; holds no secret |
-| `tokio` 1.48 (`rt`, `sync`, `macros`), feature `tokio` | the driver and the subscriptions | simplicity; lynx's runtime | — |
-| `thiserror` 2 | the errors of every module | simplicity; lynx's | — |
+| `tokio` 1.48 (`rt`, `sync`, `macros`), feature `tokio` | the driver and the subscriptions | simplicity; cygnus's runtime | — |
+| `thiserror` 2 | the errors of every module | simplicity; cygnus's | — |
 | `zeroize` 1.9 | the signer's key, cleared on drop | security | — |
 
 **Wire and disk formats**: the entry's canonical encoding, version 1 ([contracts/entry-encoding.md](contracts/entry-encoding.md));

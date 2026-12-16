@@ -3,8 +3,8 @@
 **Feature**: `feature/001-local-collections` · **Plan**: [plan.md](plan.md)
 
 Each decision below answers a question of the plan's questionnaire, with why, and what else was
-weighed. Where lynx has already decided the same question, merkv follows it, for the family shares one
-philosophy and one stack ([LIT-LYNX]).
+weighed. Where cygnus has already decided the same question, merkv follows it, for the family shares one
+philosophy and one stack ([LIT-CYGNUS]).
 
 ---
 
@@ -17,7 +17,7 @@ philosophy and one stack ([LIT-LYNX]).
   on tokio). Features, all on by default: `disk` (the on-disk storage and its engine) and `tokio` (the
   driver). With both off, what is left is the core, the entry and the in-memory storage, driven by the
   application.
-- **Why**: lynx's `lynx-core` is one crate of modules with features for what an application may turn
+- **Why**: cygnus's `cygnus-core` is one crate of modules with features for what an application may turn
   off; a second crate would add a public boundary that nothing yet needs. The constitution asks that
   the storage engine sit behind a feature (Principle XII).
 - **Alternatives**: a crate per storage backend — more manifests, versions and boundaries for one
@@ -25,11 +25,11 @@ philosophy and one stack ([LIT-LYNX]).
 
 ## R2 — Ed25519: ed25519-dalek 3, verified strictly
 
-- **Decision**: `ed25519-dalek` 3, without default features, with `zeroize` — the version lynx locks.
+- **Decision**: `ed25519-dalek` 3, without default features, with `zeroize` — the version cygnus locks.
   Entries are verified with `verify_strict` (RFC 8032 §5.1.7, refusing non-canonical points and small
   orders). The signer merkv offers holds an `ed25519_dalek::SigningKey` the application hands in, and
   zeroizes it when dropped. Both are named only inside `crypto`.
-- **Audit**: Quarkslab, 2019, of the dalek crates (partial for today's version) — as lynx records it.
+- **Audit**: Quarkslab, 2019, of the dalek crates (partial for today's version) — as cygnus records it.
 - **Alternatives**: aws-lc-rs's Ed25519 — audited and validated, but a C library and its build for a
   single primitive merkv uses in two places; ring — no strict verification.
 
@@ -40,7 +40,7 @@ philosophy and one stack ([LIT-LYNX]).
   BLAKE3 defines for domain separation. Named only inside `crypto`.
 - **Audit**: no public audit of the Rust implementation is known. Principle IX lets it in only by the
   maintainer's decision: the maintainer accepted it (2026-12-16), as Accepted Deviation AD-01 of
-  `specs/001-entries`, as lynx took the same crate (its specification 007, AD-01).
+  `specs/001-entries`, as cygnus took the same crate (its specification 007, AD-01).
 - **Alternatives**: SHA-256 from an audited library — outside the constitution's closed list; BLAKE3
   in our own code — an unaudited implementation is no better for being ours.
 
@@ -87,7 +87,7 @@ philosophy and one stack ([LIT-LYNX]).
   driver has the signer sign them; the core finishes the entry with the signature and gathers it like
   any other change. The copy's clock moves at the first step, so no later stamp reuses it.
 - **Why**: the constitution forbids the core input or output (Principle I) and blocking work on the
-  executor (Principle XIV); lynx runs on tokio, so merkv's driver does too.
+  executor (Principle XIV); cygnus runs on tokio, so merkv's driver does too.
 - **Alternatives**: one batch per change — a durable commit each, too slow on an SD card; an async
   storage interface — the backends merkv ships block, and would hide it.
 
@@ -119,7 +119,7 @@ philosophy and one stack ([LIT-LYNX]).
 
 ## R9 — Errors
 
-- **Decision**: one error type per module, with `thiserror` 2, as lynx; each variant carries the
+- **Decision**: one error type per module, with `thiserror` 2, as cygnus; each variant carries the
   operation, what it was on, the cause as its source, and the limit or value (Principle XI).
 
 ## R10 — Tests
@@ -134,7 +134,7 @@ philosophy and one stack ([LIT-LYNX]).
 
 ## R11 — The contracts the code brings
 
-- **Decision**: lynx's `cargo-deps.sh` and `wrapped-libraries.sh`, adapted: the closed list of direct
+- **Decision**: cygnus's `cargo-deps.sh` and `wrapped-libraries.sh`, adapted: the closed list of direct
   dependencies — `ed25519-dalek`, `blake3`, `redb`, `tokio`, `thiserror`, `zeroize` — and a ceiling on
   locked packages, measured after the first build; and each wrapped crate named only in its module.
 
