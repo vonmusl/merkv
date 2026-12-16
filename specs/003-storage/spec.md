@@ -119,38 +119,38 @@ the shipped storages pass; see it pass.
 
 ### Functional Requirements
 
-- **FR-001** `[pending]` — The system MUST reach storage only through an interface it declares, which loads everything a collection keeps when the collection opens, and stores one batch at a time atomically — the entries to keep, the keys to drop — those a hard removal or a new judgement took out (`specs/002-collections`, FR-007, FR-010) —, the proofs of equivocation and the copy's clock —; and do no input or output of its own outside the storages it ships.
+- **FR-001** `[implemented]` — The system MUST reach storage only through an interface it declares, which loads everything a collection keeps when the collection opens, and stores one batch at a time atomically — the entries to keep, the keys to drop — those a hard removal or a new judgement took out (`specs/002-collections`, FR-007, FR-010) —, the proofs of equivocation and the copy's clock —; and do no input or output of its own outside the storages it ships.
   - **Standard**: —
-  - **Code**: —
-  - **Test**: —
-- **FR-002** `[pending]` — The system MUST report an entry kept, publish it and let reads return it only after the storage confirmed the batch that holds it; and, when the storage fails a batch, leave the collection as it was before, report the change as failed with the storage's cause, and publish nothing of it.
+  - **Code**: `crates/merkv/src/storage/mod.rs`, `crates/merkv/src/runtime/writer.rs`
+  - **Test**: `crates/merkv/tests/storages.rs`
+- **FR-002** `[implemented]` — The system MUST report an entry kept, publish it and let reads return it only after the storage confirmed the batch that holds it; and, when the storage fails a batch, leave the collection as it was before, report the change as failed with the storage's cause, and publish nothing of it.
   - **Standard**: [NIST-800-53] SI-11 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-003** `[pending]` — The system MUST store an entry as its canonical encoding (`specs/001-entries`, FR-002) and nothing else, the proofs of equivocation as their two entries, and the copy's clock of each collection (`specs/001-entries`, FR-007), so that a writer with no clock stamps above everything the copy wrote or kept before a restart, removed entries included; and keep nothing of an entry a hard removal took out but that clock.
+  - **Code**: `crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`
+  - **Test**: `crates/merkv/src/collection/tests.rs`, `crates/merkv/src/runtime/tests.rs`
+- **FR-003** `[implemented]` — The system MUST store an entry as its canonical encoding (`specs/001-entries`, FR-002) and nothing else, the proofs of equivocation as their two entries, and the copy's clock of each collection (`specs/001-entries`, FR-007), so that a writer with no clock stamps above everything the copy wrote or kept before a restart, removed entries included; and keep nothing of an entry a hard removal took out but that clock.
   - **Standard**: [RFC-8949] §4.2 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-004** `[pending]` — The system MUST, when a collection opens, check every stored entry on its own (`specs/001-entries`, FR-012, the future bound left out) and against the collection's identifier; refuse to open the collection when one does not check, naming its key and the cause; and judge every stored entry by the policy and the validator as a policy change does (`specs/002-collections`, FR-010).
+  - **Code**: `crates/merkv/src/storage/mod.rs`, `crates/merkv/src/storage/disk.rs`, `crates/merkv/src/collection/mod.rs`
+  - **Test**: `crates/merkv/tests/storages.rs`, `crates/merkv/tests/collections.rs`
+- **FR-004** `[implemented]` — The system MUST, when a collection opens, check every stored entry on its own (`specs/001-entries`, FR-012, the future bound left out) and against the collection's identifier; refuse to open the collection when one does not check, naming its key and the cause; and judge every stored entry by the policy and the validator as a policy change does (`specs/002-collections`, FR-010).
   - **Standard**: [NIST-800-53] SI-10 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-005** `[pending]` — The system MUST offer an in-memory storage, which keeps what it is given for as long as the program runs, and nothing after.
+  - **Code**: `crates/merkv/src/collection/mod.rs`
+  - **Test**: `crates/merkv/src/collection/tests.rs`, `crates/merkv/tests/collections.rs`
+- **FR-005** `[implemented]` — The system MUST offer an in-memory storage, which keeps what it is given for as long as the program runs, and nothing after.
   - **Standard**: —
-  - **Code**: —
-  - **Test**: —
-- **FR-006** `[pending]` — The system MUST offer an on-disk storage that keeps every collection of a copy in one file, at a path the application gives; that has every batch it confirmed still there after a crash or a power loss; that leaves a batch it had not confirmed whole or absent; that refuses to open a file another program has open; and that refuses a file whose format version it does not know, naming the version.
+  - **Code**: `crates/merkv/src/storage/memory.rs`
+  - **Test**: `crates/merkv/tests/storages.rs`
+- **FR-006** `[field validation]` — The system MUST offer an on-disk storage that keeps every collection of a copy in one file, at a path the application gives; that has every batch it confirmed still there after a crash or a power loss; that leaves a batch it had not confirmed whole or absent; that refuses to open a file another program has open; and that refuses a file whose format version it does not know, naming the version.
   - **Standard**: —
-  - **Code**: —
-  - **Test**: —
-- **FR-007** `[pending]` — The system MUST store entries as they are, readable by whoever reads the storage, and say so in what it documents of each storage; secrecy at rest is the application's or the medium's.
+  - **Code**: `crates/merkv/src/storage/disk.rs`
+  - **Test**: `crates/merkv/src/storage/disk.rs`, `crates/merkv/tests/collections.rs`, `crates/merkv/tests/storages.rs`
+- **FR-007** `[implemented]` — The system MUST store entries as they are, readable by whoever reads the storage, and say so in what it documents of each storage; secrecy at rest is the application's or the medium's.
   - **Standard**: [NIST-800-53] SC-28 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-008** `[pending]` — The system MUST report every failure of this domain as a typed error of its module that says the operation — open, load, store, close —, the collection and the key where they are known, and the cause, the storage's own error carried as its source.
+  - **Code**: `crates/merkv/src/storage/memory.rs`, `crates/merkv/src/storage/disk.rs`
+  - **Test**: `crates/merkv/tests/storages.rs`
+- **FR-008** `[implemented]` — The system MUST report every failure of this domain as a typed error of its module that says the operation — open, load, store, close —, the collection and the key where they are known, and the cause, the storage's own error carried as its source.
   - **Standard**: [NIST-800-53] SI-11 (clause not verified)
-  - **Code**: —
-  - **Test**: —
+  - **Code**: `crates/merkv/src/storage/mod.rs`, `crates/merkv/src/storage/disk.rs`, `crates/merkv/src/runtime/writer.rs`
+  - **Test**: `crates/merkv/src/storage/disk.rs`
 
 ### Key Entities
 

@@ -1,0 +1,17 @@
+# A manifest that breaks each rule once.
+[package]
+name = "bad"
+version = "0.1.0"
+
+[dependencies]
+blake3 = { git = "https://example.org/blake3" }
+tokio = { version = "1", registry = "other" }
+redb = { package = "redb_renamed", version = "5" }
+unknown = "1"
+rand = "0.9"
+local = { path = "../local" }
+
+[dev-dependencies]
+tokio = "1"
+
+[patch.crates-io]

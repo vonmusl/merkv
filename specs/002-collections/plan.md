@@ -43,12 +43,11 @@ first; only what those leave open goes to the maintainer, and no code is written
 
 | Crate | For | Reason | Audit |
 |---|---|---|---|
-| `ed25519-dalek` 3 (`zeroize`) | the signature of every entry | reliability; the version cygnus locks | Quarkslab, 2019 (partial) |
+| `ed25519-dalek` 3 (`zeroize`) | the signature of every entry; its feature `zeroize` wipes the signer's key | reliability; the version cygnus locks | Quarkslab, 2019 (partial) |
 | `blake3` 1.8 (`std`) | the digest of every entry | reliability; the constitution's hash | none known — 001 AD-01 |
 | `redb` 5.0.1 | the on-disk storage, feature `disk` | reliability: a transactional engine is not ours to write | none known; holds no secret |
 | `tokio` 1.48 (`rt`, `sync`, `macros`), feature `tokio` | the driver and the subscriptions | simplicity; cygnus's runtime | — |
 | `thiserror` 2 | the errors of every module | simplicity; cygnus's | — |
-| `zeroize` 1.9 | the signer's key, cleared on drop | security | — |
 
 **Wire and disk formats**: the entry's canonical encoding, version 1 ([contracts/entry-encoding.md](contracts/entry-encoding.md));
 the on-disk file, format version 1 ([contracts/storage-format.md](contracts/storage-format.md)). Nothing
@@ -62,9 +61,10 @@ byte; BLAKE3 (`blake3` 1.8) in key-derivation mode under `merkv-entry-digest-v1`
 the bench by a volatile backend beneath redb (R10), and confirmed on a real SD card by hand:
 `specs/003-storage/checklists/field.md`.
 
-**Tests**: unit tests in every module; `crates/merkv/tests/` for the crash suite and the end-to-end
-collection on disk; the contracts `cargo-deps.sh` and `wrapped-libraries.sh`, new, in
-`tests/contracts/`; everything in the build image with no route out.
+**Tests**: unit tests in every module, the power-loss suite among them, in `storage/disk.rs` (R10);
+`crates/merkv/tests/` for the collection on disk end to end and the one suite of behaviour every
+storage passes; the contracts `cargo-deps.sh` and `wrapped-libraries.sh`, new, in `tests/contracts/`
+with their fixtures; everything in the build image with no route out.
 
 **Performance goals**: those of the domains — a write and a read under 1 ms on the in-memory storage
 (002 SC-001); 4 096 entries from elsewhere applied under 2 s (002 SC-004); an entry's form and
@@ -189,8 +189,14 @@ crates/merkv/src/storage/memory.rs      # 003: in memory
 crates/merkv/src/storage/disk.rs        # 003: on disk, redb
 crates/merkv/src/runtime/mod.rs         # the driver on tokio
 crates/merkv/src/runtime/writer.rs      # the storage's thread
-crates/merkv/tests/collections.rs       # end to end on disk
-tests/spec_format.rs                    # moves into the crate's tests, as its header says
+crates/merkv/src/collection/tests.rs    # the core, driven by hand
+crates/merkv/src/runtime/tests.rs       # the driver on tokio
+crates/merkv/src/testing.rs             # the tests' throwaway keys and seeded draws
+crates/merkv/tests/collections.rs       # end to end on disk, and the figures
+crates/merkv/tests/storages.rs          # one suite for every storage
+tests/spec_format.rs                    # stays here, a test of the crate by path, as cygnus wires it
+tests/fixtures/cargo-deps/              # new
+tests/fixtures/wrapped-libraries/       # new
 tests/contracts/cargo-deps.sh           # new
 tests/contracts/wrapped-libraries.sh    # new
 docs/entry.md · docs/encoding.md · docs/crypto.md · docs/clock.md · docs/signer.md

@@ -177,58 +177,58 @@ hard removal; write the key; apply the removed entry again; see the new write wi
 
 ### Functional Requirements
 
-- **FR-001** `[pending]` — The system MUST represent an entry by exactly the fields of the table *The entry*, and nothing else; and refuse an entry with a field outside its bound, naming the field, its size and the bound, before checking its signature.
+- **FR-001** `[implemented]` — The system MUST represent an entry by exactly the fields of the table *The entry*, and nothing else; and refuse an entry with a field outside its bound, naming the field, its size and the bound, before checking its signature.
   - **Standard**: [NIST-800-53] SI-10 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-002** `[pending]` — The system MUST encode an entry — for its signature, its digest and every copy it travels to — in the deterministic encoding of RFC 8949, one entry giving one byte string; and refuse bytes that are not the canonical encoding of the entry they decode to.
+  - **Code**: `crates/merkv/src/entry.rs`
+  - **Test**: `crates/merkv/src/entry.rs`
+- **FR-002** `[implemented]` — The system MUST encode an entry — for its signature, its digest and every copy it travels to — in the deterministic encoding of RFC 8949, one entry giving one byte string; and refuse bytes that are not the canonical encoding of the entry they decode to.
   - **Standard**: [RFC-8949] §4.2 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-003** `[pending]` — The system MUST sign an entry with its author's Ed25519 key over the context `merkv-entry-v1`, a zero byte, and the encoding of every field but the signature; and verify it strictly — the signature's scalar below the group order, the author key a valid point not of small order —, refusing an entry whose signature does not verify under the author key it carries.
+  - **Code**: `crates/merkv/src/encoding.rs`, `crates/merkv/src/entry.rs`
+  - **Test**: `crates/merkv/src/encoding.rs`, `crates/merkv/src/entry.rs`
+- **FR-003** `[implemented]` — The system MUST sign an entry with its author's Ed25519 key over the context `merkv-entry-v1`, a zero byte, and the encoding of every field but the signature; and verify it strictly — the signature's scalar below the group order, the author key a valid point not of small order —, refusing an entry whose signature does not verify under the author key it carries.
   - **Standard**: [RFC-8032] §5.1.6, §5.1.7 · [DJB-ED25519] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-004** `[pending]` — The system MUST take as an entry's digest the BLAKE3 hash, in its key-derivation mode under the context `merkv-entry-digest-v1`, of the encoding of the whole entry, its signature included.
+  - **Code**: `crates/merkv/src/crypto.rs`, `crates/merkv/src/entry.rs`
+  - **Test**: `crates/merkv/src/crypto.rs`, `crates/merkv/src/entry.rs`
+- **FR-004** `[implemented]` — The system MUST take as an entry's digest the BLAKE3 hash, in its key-derivation mode under the context `merkv-entry-digest-v1`, of the encoding of the whole entry, its signature included.
   - **Standard**: [BLAKE3] §2.6 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-005** `[pending]` — The system MUST compare two entries of one key by their stamp's time, then their stamp's counter, then their author keys as unsigned byte strings, then their digests as unsigned byte strings, the greater winning; and rank entries by this comparison and by no other.
+  - **Code**: `crates/merkv/src/crypto.rs`, `crates/merkv/src/entry.rs`
+  - **Test**: `crates/merkv/src/crypto.rs`, `crates/merkv/src/entry.rs`
+- **FR-005** `[implemented]` — The system MUST compare two entries of one key by their stamp's time, then their stamp's counter, then their author keys as unsigned byte strings, then their digests as unsigned byte strings, the greater winning; and rank entries by this comparison and by no other.
   - **Standard**: [LIT-HLC] · [LIT-CRDT] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-006** `[pending]` — The system MUST keep, for each key, the greater of the entry it holds and an entry that passed every check, and ignore an entry not greater than the one held, so that any set of entries applied in any order, any number of times, leaves the same entry for each key.
+  - **Code**: `crates/merkv/src/entry.rs`
+  - **Test**: `crates/merkv/src/entry.rs`
+- **FR-006** `[implemented]` — The system MUST keep, for each key, the greater of the entry it holds and an entry that passed every check, and ignore an entry not greater than the one held, so that any set of entries applied in any order, any number of times, leaves the same entry for each key.
   - **Standard**: [LIT-CRDT] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-007** `[pending]` — The system MUST keep, for each collection, the copy's clock — the greatest stamp among those it has written and kept, kept on after the entries themselves are gone —; and stamp a write with, as time, the larger of the writer's clock when it is set and the copy's clock's time; and, as counter, zero when that time is above the copy's clock's, or one above the copy's clock's counter — moving the time one microsecond forward, with the counter at zero, when the counter would pass its maximum.
+  - **Code**: `crates/merkv/src/entry.rs`, `crates/merkv/src/collection/mod.rs`
+  - **Test**: `crates/merkv/src/entry.rs`, `crates/merkv/src/collection/tests.rs`
+- **FR-007** `[implemented]` — The system MUST keep, for each collection, the copy's clock — the greatest stamp among those it has written and kept, kept on after the entries themselves are gone —; and stamp a write with, as time, the larger of the writer's clock when it is set and the copy's clock's time; and, as counter, zero when that time is above the copy's clock's, or one above the copy's clock's counter — moving the time one microsecond forward, with the counter at zero, when the counter would pass its maximum.
   - **Standard**: [LIT-HLC] · [LIT-LAMPORT] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-008** `[pending]` — The system MUST stamp and order entries with no clock at all, a writer whose clock is not set taking its time from the copy's clock; and never read a clock to decide which of two entries wins.
+  - **Code**: `crates/merkv/src/entry.rs`, `crates/merkv/src/collection/mod.rs`, `crates/merkv/src/storage/mod.rs`
+  - **Test**: `crates/merkv/src/entry.rs`, `crates/merkv/src/collection/tests.rs`, `crates/merkv/tests/collections.rs`
+- **FR-008** `[implemented]` — The system MUST stamp and order entries with no clock at all, a writer whose clock is not set taking its time from the copy's clock; and never read a clock to decide which of two entries wins.
   - **Standard**: [LIT-HLC] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-009** `[pending]` — The system MUST, when the copy has a clock, refuse an entry whose stamp's time is further ahead of that clock than the future bound of the table *Limits*, naming the stamp and the bound; and take the same entry, offered again, once the clock has caught up.
+  - **Code**: `crates/merkv/src/entry.rs`, `crates/merkv/src/clock.rs`
+  - **Test**: `crates/merkv/src/entry.rs`, `crates/merkv/src/clock.rs`, `crates/merkv/src/collection/tests.rs`
+- **FR-009** `[implemented]` — The system MUST, when the copy has a clock, refuse an entry whose stamp's time is further ahead of that clock than the future bound of the table *Limits*, naming the stamp and the bound; and take the same entry, offered again, once the clock has caught up.
   - **Standard**: [LIT-HLC] · [NIST-800-53] SI-10 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-010** `[pending]` — The system MUST give every entry one meaning — a value for its key —, with no kind, no mark of removal and no lifetime; order and carry a tombstone the application writes like any value; and leave tombstones and expiry to the application (maintainer, 2026-12-16).
+  - **Code**: `crates/merkv/src/entry.rs`, `crates/merkv/src/collection/mod.rs`
+  - **Test**: `crates/merkv/src/entry.rs`, `crates/merkv/src/collection/tests.rs`
+- **FR-010** `[implemented]` — The system MUST give every entry one meaning — a value for its key —, with no kind, no mark of removal and no lifetime; order and carry a tombstone the application writes like any value; and leave tombstones and expiry to the application (maintainer, 2026-12-16).
   - **Standard**: [LIT-CRDT] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-011** `[pending]` — The system MUST treat two entries with the same collection, key, author and stamp and different digests as the proof that the author equivocated: keep neither; keep the proof — the two entries — within the bound of the table *Limits*; refuse thereafter every entry of that author for that key whose stamp is not greater than the equivocated one; take again, by the order, an older entry for the key offered afterwards; and tell the application, naming the author, the key and the stamp.
+  - **Code**: `crates/merkv/src/entry.rs`
+  - **Test**: `crates/merkv/src/entry.rs`
+- **FR-011** `[implemented]` — The system MUST treat two entries with the same collection, key, author and stamp and different digests as the proof that the author equivocated: keep neither; keep the proof — the two entries — within the bound of the table *Limits*; refuse thereafter every entry of that author for that key whose stamp is not greater than the equivocated one; take again, by the order, an older entry for the key offered afterwards; and tell the application, naming the author, the key and the stamp.
   - **Standard**: [LIT-CRDT-BFT] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-012** `[pending]` — The system MUST check an entry in this order, refusing it at the first check it fails: its size and fields (FR-001), its encoding (FR-002), its collection, its stamp against the future bound (FR-009), its signature (FR-003), and the proofs of equivocation held (FR-011); so that the cheapest checks come first and no signature is verified for an entry that a bound already refuses.
+  - **Code**: `crates/merkv/src/entry.rs`, `crates/merkv/src/collection/mod.rs`
+  - **Test**: `crates/merkv/src/entry.rs`, `crates/merkv/src/collection/tests.rs`, `crates/merkv/tests/collections.rs`
+- **FR-012** `[implemented]` — The system MUST check an entry in this order, refusing it at the first check it fails: its size and fields (FR-001), its encoding (FR-002), its collection, its stamp against the future bound (FR-009), its signature (FR-003), and the proofs of equivocation held (FR-011); so that the cheapest checks come first and no signature is verified for an entry that a bound already refuses.
   - **Standard**: [NIST-800-53] SC-5 · [NIST-800-53] SI-10 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-013** `[pending]` — The system MUST report every failure of this domain as a typed error of its module that says the operation — encode, decode, sign, verify, stamp, compare —, the entry's collection, key and author where they are known, the cause, and the limit or value involved.
+  - **Code**: `crates/merkv/src/entry.rs`, `crates/merkv/src/collection/mod.rs`
+  - **Test**: `crates/merkv/src/entry.rs`, `crates/merkv/src/collection/tests.rs`
+- **FR-013** `[implemented]` — The system MUST report every failure of this domain as a typed error of its module that says the operation — encode, decode, sign, verify, stamp, compare —, the entry's collection, key and author where they are known, the cause, and the limit or value involved.
   - **Standard**: [NIST-800-53] SI-11 (clause not verified)
-  - **Code**: —
-  - **Test**: —
+  - **Code**: `crates/merkv/src/entry.rs`
+  - **Test**: `crates/merkv/src/entry.rs`
 
 ### The entry
 

@@ -14,6 +14,9 @@
 | `AGENTS.md` | The day-to-day rules for people and coding agents, subordinate to the constitution |
 | `LICENSE`, `COPYING` | The terms: the GNU LGPL 3.0 or later, and the GNU GPL 3.0 it builds on |
 | `mise.toml` | The repository's tasks |
+| `Cargo.toml`, `Cargo.lock` | The workspace and every locked package |
+| `crates/merkv/` | The library: entries and their encoding, signatures and digests, the clock, the signer, the policies, collections, the storages in memory and on disk, and the driver on tokio — one module each, one document each in `docs/` |
+| `crates/merkv/tests/` | The suites that use only the public interface: collections on disk across restarts and damage, the figures of the success criteria, and one suite of behaviour for every storage |
 | `.gitignore` | What git never tracks: build output, agents' folders, Spec Kit's generated scaffold |
 | `.specify/memory/constitution.md` | The constitution |
 | `.specify/templates/overrides/` | The templates of a specification, a plan, a task list, a checklist and the constitution |

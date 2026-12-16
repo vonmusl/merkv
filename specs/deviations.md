@@ -18,39 +18,3 @@
 
 | Specification | Requirement | What the specification requires | What the code does today | Why it is open |
 |---|---|---|---|---|
-| `001-entries` | FR-001 | Exactly the fields of *The entry*, each within its bound, checked before the signature | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-002 | The deterministic encoding of RFC 8949, non-canonical bytes refused | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-003 | Ed25519 under `merkv-entry-v1`, verified strictly | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-004 | The digest: BLAKE3 under `merkv-entry-digest-v1` over the whole entry | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-005 | One order: time, counter, author, digest | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-006 | The merge: the greater entry kept, any order, any number of times | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-007 | The copy's clock, kept past removals; stamps above it | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-008 | Stamping and ordering with no clock | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-009 | Entries further ahead than the future bound refused | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-010 | An entry is a value: no kind, no removal mark, no lifetime; tombstones and expiry the application's | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-011 | Equivocation proven, both entries dropped, the proof kept | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-012 | The checks in order, the cheapest first | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `001-entries` | FR-013 | Typed errors of encoding, signing, stamping and comparing | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-001 | A collection opened from a configuration validated whole; one per identifier | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-002 | The writer policy as an interface; no answer is a refusal | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-003 | The policies *none*, *own key*, *authors* and *function* | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-004 | The validator as an interface, given the whole entry | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-005 | The signer as an interface, and one over a key the application hands in | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-006 | Writing: checked, stamped, signed, kept, published | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-007 | The hard removal: an entry out of one copy, nothing kept but the clock, nothing sent | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-008 | Applying an entry from elsewhere, with its verdict | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-009 | Judging an entry without keeping it | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-010 | Judging held entries again when the policy changes; the refused taken out | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-011 | Reading by key, by prefix in pages, and counting | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-012 | Bounds of entries and bytes; newer entries of held keys always kept | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-013 | The subscription: the whole first, then each change | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-014 | Collections kept apart by identifier | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `002-collections` | FR-015 | Typed errors of opening, writing, applying, reading and subscribing | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `003-storage` | FR-001 | Storage through an interface: load, and atomic batches | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `003-storage` | FR-002 | Kept only once stored; a failed batch changes nothing | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `003-storage` | FR-003 | Entries stored as their canonical encoding, with proofs and the copy's clock | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `003-storage` | FR-004 | Stored entries checked when a collection opens | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `003-storage` | FR-005 | The in-memory storage | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `003-storage` | FR-006 | The on-disk storage: one file, durable, all or nothing, one program at a time | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `003-storage` | FR-007 | Entries stored readable; secrecy at rest the application's | merkv has no code yet | New feature 001-local-collections; closes on its branch |
-| `003-storage` | FR-008 | Typed errors of opening, loading and storing | merkv has no code yet | New feature 001-local-collections; closes on its branch |

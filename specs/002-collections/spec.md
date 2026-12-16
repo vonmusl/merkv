@@ -204,66 +204,66 @@ give, and the collection unchanged.
 
 ### Functional Requirements
 
-- **FR-001** `[pending]` — The system MUST open a collection from a configuration the application gives as typed structures — its 32-byte identifier, its writer policy, its validator when it has one, its signer when it writes, its bounds and its future bound (`specs/001-entries`, FR-009) —, validated whole before anything opens, naming the option, the value and the bound of the first one that does not validate; and refuse to open a collection whose identifier is already open on the copy.
+- **FR-001** `[implemented]` — The system MUST open a collection from a configuration the application gives as typed structures — its 32-byte identifier, its writer policy, its validator when it has one, its signer when it writes, its bounds and its future bound (`specs/001-entries`, FR-009) —, validated whole before anything opens, naming the option, the value and the bound of the first one that does not validate; and refuse to open a collection whose identifier is already open on the copy.
   - **Standard**: [NIST-800-53] SI-10 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-002** `[pending]` — The system MUST take as writer policy any implementation of an interface it declares, which, given an author's key and a key, allows the write or refuses it with a reason; and treat a policy that fails to answer as a refusal.
+  - **Code**: `crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`
+  - **Test**: `crates/merkv/src/collection/tests.rs`, `crates/merkv/src/runtime/tests.rs`
+- **FR-002** `[implemented]` — The system MUST take as writer policy any implementation of an interface it declares, which, given an author's key and a key, allows the write or refuses it with a reason; and treat a policy that fails to answer as a refusal.
   - **Standard**: [LIT-CRDT-BFT] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-003** `[pending]` — The system MUST offer these writer policies: *none*, which refuses every write and is the policy of a collection given no other; *own key*, which allows an author only the keys that begin with its own 32-byte key; *authors*, which allows a set of authors the configuration names, each on every key or on the keys under a prefix the set names; and *function*, which asks a function the application gives.
+  - **Code**: `crates/merkv/src/policy.rs`
+  - **Test**: `crates/merkv/src/policy.rs`, `crates/merkv/src/collection/tests.rs`
+- **FR-003** `[implemented]` — The system MUST offer these writer policies: *none*, which refuses every write and is the policy of a collection given no other; *own key*, which allows an author only the keys that begin with its own 32-byte key; *authors*, which allows a set of authors the configuration names, each on every key or on the keys under a prefix the set names; and *function*, which asks a function the application gives.
   - **Standard**: —
-  - **Code**: —
-  - **Test**: —
-- **FR-004** `[pending]` — The system MUST take as validator any implementation of an interface it declares, which, given the whole entry — its key, value, author and stamp —, accepts it or refuses it with a reason; treat a validator that fails to answer as a refusal; and accept every value of a collection given no validator.
+  - **Code**: `crates/merkv/src/policy.rs`
+  - **Test**: `crates/merkv/src/policy.rs`, `crates/merkv/src/collection/tests.rs`
+- **FR-004** `[implemented]` — The system MUST take as validator any implementation of an interface it declares, which, given the whole entry — its key, value, author and stamp —, accepts it or refuses it with a reason; treat a validator that fails to answer as a refusal; and accept every value of a collection given no validator.
   - **Standard**: [ETSI-303-645] §5.13-1 · [NIST-800-53] SI-10 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-005** `[pending]` — The system MUST take as signer any implementation of an interface it declares, which gives its Ed25519 public key and signs the bytes it is handed; offer a signer over an Ed25519 key the application hands it; make no key; and hand a signer nothing to sign but an entry's signed bytes under their context (`specs/001-entries`, FR-003).
+  - **Code**: `crates/merkv/src/policy.rs`, `crates/merkv/src/collection/mod.rs`
+  - **Test**: `crates/merkv/src/policy.rs`, `crates/merkv/src/collection/tests.rs`
+- **FR-005** `[implemented]` — The system MUST take as signer any implementation of an interface it declares, which gives its Ed25519 public key and signs the bytes it is handed; offer a signer over an Ed25519 key the application hands it; make no key; and hand a signer nothing to sign but an entry's signed bytes under their context (`specs/001-entries`, FR-003).
   - **Standard**: [RFC-8032] §5.1.6 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-006** `[pending]` — The system MUST write a key the application gives with a value by checking the bounds, the policy for the signer's key and the validator; then stamping the entry (`specs/001-entries`, FR-007), having the signer sign it, and keeping it; publishing it, and returning it; and signing nothing when a check refuses, the write then failing with the check and its reason.
+  - **Code**: `crates/merkv/src/signer.rs`, `crates/merkv/src/crypto.rs`
+  - **Test**: `crates/merkv/src/signer.rs`, `crates/merkv/src/collection/tests.rs`
+- **FR-006** `[implemented]` — The system MUST write a key the application gives with a value by checking the bounds, the policy for the signer's key and the validator; then stamping the entry (`specs/001-entries`, FR-007), having the signer sign it, and keeping it; publishing it, and returning it; and signing nothing when a check refuses, the write then failing with the check and its reason.
   - **Standard**: —
-  - **Code**: —
-  - **Test**: —
-- **FR-007** `[pending]` — The system MUST offer the hard removal of a key the application gives: take its entry out of the copy — out of memory and out of the storage, in one batch (`specs/003-storage`) —, keeping nothing of it but the copy's clock (`specs/001-entries`, FR-007); send nothing to any other copy; publish it; change nothing, and say so, when the key holds nothing; and take the entry again, like any other, when it arrives and the policy and the validator allow it (maintainer, 2026-12-16).
+  - **Code**: `crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`
+  - **Test**: `crates/merkv/src/collection/tests.rs`, `crates/merkv/src/runtime/tests.rs`
+- **FR-007** `[implemented]` — The system MUST offer the hard removal of a key the application gives: take its entry out of the copy — out of memory and out of the storage, in one batch (`specs/003-storage`) —, keeping nothing of it but the copy's clock (`specs/001-entries`, FR-007); send nothing to any other copy; publish it; change nothing, and say so, when the key holds nothing; and take the entry again, like any other, when it arrives and the policy and the validator allow it (maintainer, 2026-12-16).
   - **Standard**: [LIT-CRDT] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-008** `[pending]` — The system MUST apply an entry that came from elsewhere by checking it on its own (`specs/001-entries`, FR-012), then against the collection's identifier, the policy, the validator and the bounds, then by the order against the entry held; and give back a verdict — *kept*, with the new winner; *not greater*, with the entry held; or *refused*, with the check that failed and its reason —, publishing every entry kept and every refusal.
+  - **Code**: `crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`
+  - **Test**: `crates/merkv/src/collection/tests.rs`, `crates/merkv/src/runtime/tests.rs`, `crates/merkv/tests/collections.rs`
+- **FR-008** `[implemented]` — The system MUST apply an entry that came from elsewhere by checking it on its own (`specs/001-entries`, FR-012), then against the collection's identifier, the policy, the validator and the bounds, then by the order against the entry held; and give back a verdict — *kept*, with the new winner; *not greater*, with the entry held; or *refused*, with the check that failed and its reason —, publishing every entry kept and every refusal.
   - **Standard**: [LIT-CRDT] · [LIT-CRDT-BFT] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-009** `[pending]` — The system MUST judge an entry without keeping it, giving the verdict FR-008 would give and changing nothing held, published or stored.
+  - **Code**: `crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`
+  - **Test**: `crates/merkv/src/collection/tests.rs`, `crates/merkv/src/runtime/tests.rs`
+- **FR-009** `[implemented]` — The system MUST judge an entry without keeping it, giving the verdict FR-008 would give and changing nothing held, published or stored.
   - **Standard**: [LIT-CRDT-BFT] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-010** `[pending]` — The system MUST, when the application says its policy or its validator changed, judge every held entry again by them, take each one they now refuse out by a hard removal (FR-007), and publish each, with the reason.
+  - **Code**: `crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`
+  - **Test**: `crates/merkv/src/collection/tests.rs`, `crates/merkv/src/runtime/tests.rs`
+- **FR-010** `[implemented]` — The system MUST, when the application says its policy or its validator changed, judge every held entry again by them, take each one they now refuse out by a hard removal (FR-007), and publish each, with the reason.
   - **Standard**: [LIT-CRDT-BFT] (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-011** `[pending]` — The system MUST read a key, giving its value, its author and its stamp, or absent when the key holds no entry; read the keys under a prefix in the order of their bytes, one page at a time within the bound of the table *Limits*, each page saying where the next one starts; and give the number of keys held.
+  - **Code**: `crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`
+  - **Test**: `crates/merkv/src/collection/tests.rs`, `crates/merkv/src/runtime/tests.rs`
+- **FR-011** `[implemented]` — The system MUST read a key, giving its value, its author and its stamp, or absent when the key holds no entry; read the keys under a prefix in the order of their bytes, one page at a time within the bound of the table *Limits*, each page saying where the next one starts; and give the number of keys held.
   - **Standard**: —
-  - **Code**: —
-  - **Test**: —
-- **FR-012** `[pending]` — The system MUST hold no more entries and no more bytes of entries than the collection's bounds; refuse an entry of a new key that would pass either bound, telling the application once for that key, with the key and the bound; and keep a newer entry of a held key whenever the bytes after the replacement stay within the bound.
+  - **Code**: `crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`
+  - **Test**: `crates/merkv/src/collection/tests.rs`, `crates/merkv/src/runtime/tests.rs`
+- **FR-012** `[implemented]` — The system MUST hold no more entries and no more bytes of entries than the collection's bounds; refuse an entry of a new key that would pass either bound, telling the application once for that key, with the key and the bound; and keep a newer entry of a held key whenever the bytes after the replacement stay within the bound.
   - **Standard**: [NIST-800-53] SC-5 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-013** `[pending]` — The system MUST offer a collection as a subscription that delivers every entry held first, then each change as it happens — an entry kept or replaced, an entry taken out by a hard removal with the reason, a refusal, an equivocation found —, in the order the copy made them, none twice and none missing; and end a subscription whose subscriber falls further behind than the bound of the table *Limits*, saying why, without holding back the others.
+  - **Code**: `crates/merkv/src/collection/bounds.rs`, `crates/merkv/src/collection/mod.rs`
+  - **Test**: `crates/merkv/src/collection/bounds.rs`, `crates/merkv/src/collection/tests.rs`
+- **FR-013** `[implemented]` — The system MUST offer a collection as a subscription that delivers every entry held first, then each change as it happens — an entry kept or replaced, an entry taken out by a hard removal with the reason, a refusal, an equivocation found —, in the order the copy made them, none twice and none missing; and end a subscription whose subscriber falls further behind than the bound of the table *Limits*, saying why, without holding back the others.
   - **Standard**: —
-  - **Code**: —
-  - **Test**: —
-- **FR-014** `[pending]` — The system MUST keep each collection apart: refuse an entry whose collection field is not the collection's identifier, and never keep, read or publish an entry of one collection in another.
+  - **Code**: `crates/merkv/src/collection/events.rs`, `crates/merkv/src/runtime/mod.rs`
+  - **Test**: `crates/merkv/src/runtime/tests.rs`
+- **FR-014** `[implemented]` — The system MUST keep each collection apart: refuse an entry whose collection field is not the collection's identifier, and never keep, read or publish an entry of one collection in another.
   - **Standard**: [NIST-800-53] SI-10 (clause not verified)
-  - **Code**: —
-  - **Test**: —
-- **FR-015** `[pending]` — The system MUST report every failure of this domain as a typed error of its module that says the operation — open, write, remove, apply, judge, read, subscribe —, the collection and the key where they are known, the cause, and the limit or value involved.
+  - **Code**: `crates/merkv/src/entry.rs`, `crates/merkv/src/collection/mod.rs`
+  - **Test**: `crates/merkv/src/collection/tests.rs`, `crates/merkv/tests/collections.rs`
+- **FR-015** `[implemented]` — The system MUST report every failure of this domain as a typed error of its module that says the operation — open, write, remove, apply, judge, read, subscribe —, the collection and the key where they are known, the cause, and the limit or value involved.
   - **Standard**: [NIST-800-53] SI-11 (clause not verified)
-  - **Code**: —
-  - **Test**: —
+  - **Code**: `crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`
+  - **Test**: `crates/merkv/src/collection/tests.rs`, `crates/merkv/src/runtime/tests.rs`
 
 ### Limits
 

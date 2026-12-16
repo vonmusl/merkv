@@ -37,13 +37,13 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 **Purpose**: the workspace, the crate and the contracts the code brings (plan, *Technical Context*; research R1, R11)
 
-- [ ] T001 Create the workspace `Cargo.toml` (one member `crates/merkv`, edition 2024, `rust-version` the image's Rust 1.97, `[workspace.lints]` as cygnus's, release and dev profiles) and `crates/merkv/Cargo.toml` with features `default = ["disk", "tokio"]`, `disk = ["dep:redb"]`, `tokio = ["dep:tokio"]`, and the six direct dependencies of the plan, each with its reason as a comment: `ed25519-dalek` 3 (`zeroize`), `blake3` 1.8 (`std`), `redb` 5.0.1 (optional), `tokio` 1.48 (`rt`, `sync`, `macros`; optional), `thiserror` 2, `zeroize` 1.9
-- [ ] T002 Create `crates/merkv/src/lib.rs` declaring the modules `entry`, `encoding`, `crypto`, `clock`, `signer`, `policy`, `collection` (with `bounds`, `events`), `storage` (with `memory`, `disk` behind `disk`) and `runtime` (behind `tokio`), re-exporting only the public surface of `contracts/api.md`; `#![forbid(unsafe_code)]`
-- [ ] T003 Wire the spec-format twin as a test of the crate: `[[test]] name = "spec_format"`, `path = "../../tests/spec_format.rs"` in `crates/merkv/Cargo.toml`, as cygnus does
-- [ ] T004 [P] Adapt cygnus's `tests/contracts/cargo-deps.sh` into `tests/contracts/cargo-deps.sh`: the closed list `ed25519-dalek blake3 redb tokio thiserror zeroize`, no dev-dependency unless listed, no git/path/registry source, no `[patch]` or `[replace]`, no random-number crate; the lock ceiling measured after the first build (T006) and written with its reason; with its fixtures `tests/fixtures/cargo-deps/{good,bad}` and `bad.expect`
-- [ ] T005 [P] Adapt cygnus's `tests/contracts/wrapped-libraries.sh` into `tests/contracts/wrapped-libraries.sh` with the wrapping rules above, and its fixtures under `tests/fixtures/wrapped-libraries/`
-- [ ] T006 Run `mise run check` once to make the lock; set the ceiling of `tests/contracts/cargo-deps.sh` to the count measured; run `sh tests/run.sh contracts`
-- [ ] T007 [P] Add every new file and folder to `docs/organization.md`
+- [X] T001 Create the workspace `Cargo.toml` (one member `crates/merkv`, edition 2024, `rust-version` the image's Rust 1.97, `[workspace.lints]` as cygnus's, release and dev profiles) and `crates/merkv/Cargo.toml` with features `default = ["disk", "tokio"]`, `disk = ["dep:redb"]`, `tokio = ["dep:tokio"]`, and the six direct dependencies of the plan, each with its reason as a comment: `ed25519-dalek` 3 (`zeroize`), `blake3` 1.8 (`std`), `redb` 5.0.1 (optional), `tokio` 1.48 (`rt`, `sync`, `macros`; optional), `thiserror` 2, `zeroize` 1.9
+- [X] T002 Create `crates/merkv/src/lib.rs` declaring the modules `entry`, `encoding`, `crypto`, `clock`, `signer`, `policy`, `collection` (with `bounds`, `events`), `storage` (with `memory`, `disk` behind `disk`) and `runtime` (behind `tokio`), re-exporting only the public surface of `contracts/api.md`; `#![forbid(unsafe_code)]`
+- [X] T003 Wire the spec-format twin as a test of the crate: `[[test]] name = "spec_format"`, `path = "../../tests/spec_format.rs"` in `crates/merkv/Cargo.toml`, as cygnus does
+- [X] T004 [P] Adapt cygnus's `tests/contracts/cargo-deps.sh` into `tests/contracts/cargo-deps.sh`: the closed list `ed25519-dalek blake3 redb tokio thiserror zeroize`, no dev-dependency unless listed, no git/path/registry source, no `[patch]` or `[replace]`, no random-number crate; the lock ceiling measured after the first build (T006) and written with its reason; with its fixtures `tests/fixtures/cargo-deps/{good,bad}` and `bad.expect`
+- [X] T005 [P] Adapt cygnus's `tests/contracts/wrapped-libraries.sh` into `tests/contracts/wrapped-libraries.sh` with the wrapping rules above, and its fixtures under `tests/fixtures/wrapped-libraries/`
+- [X] T006 Run `mise run check` once to make the lock; set the ceiling of `tests/contracts/cargo-deps.sh` to the count measured; run `sh tests/run.sh contracts`
+- [X] T007 [P] Add every new file and folder to `docs/organization.md`
 
 **Checkpoint**: the crate compiles empty; the contracts pass
 
@@ -57,19 +57,19 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests first
 
-- [ ] T008 [P] Encoding vectors in `crates/merkv/src/encoding.rs` (`#[cfg(test)]`): the RFC 8949 Appendix A examples for unsigned integers, byte strings and arrays, both ways; a non-shortest form of every head refused; an indefinite length, a tag, a float, a simple value, a negative integer, a text string and a map each refused, naming the offset (contracts/entry-encoding.md, *What the decoder refuses*)
-- [ ] T009 [P] Entry vectors in `crates/merkv/src/entry.rs` (`#[cfg(test)]`): an entry signed with a fixed throwaway key, its bytes and its digest written out; decode(encode(e)) = e; one byte changed anywhere refused by the signature or the decoder
+- [X] T008 [P] Encoding vectors in `crates/merkv/src/encoding.rs` (`#[cfg(test)]`): the RFC 8949 Appendix A examples for unsigned integers, byte strings and arrays, both ways; a non-shortest form of every head refused; an indefinite length, a tag, a float, a simple value, a negative integer, a text string and a map each refused, naming the offset (contracts/entry-encoding.md, *What the decoder refuses*)
+- [X] T009 [P] Entry vectors in `crates/merkv/src/entry.rs` (`#[cfg(test)]`): an entry signed with a fixed throwaway key, its bytes and its digest written out; decode(encode(e)) = e; one byte changed anywhere refused by the signature or the decoder
 
 ### Implementation
 
-- [ ] T010 [P] The entry's types in `crates/merkv/src/entry.rs` — "`version` `u8` `1`"; "`collection` `CollectionId([u8; 32])` 32 bytes"; "`key` `Key(Vec<u8>)` 1–256 bytes"; "`author` `Author([u8; 32])` an Ed25519 public key"; "`stamp` `Stamp { time: u64, counter: u32 }` time in µs since 1970"; "`value` `Value(Vec<u8>)` 0–65 536 bytes"; "`signature` `[u8; 64]` Ed25519"; the digest `Digest([u8; 32])`; no kind, no removal mark, no lifetime (001 FR-001, FR-010); the read-only accessors of contracts/api.md *The entry*
-- [ ] T011 [P] The canonical encoder and strict decoder in `crates/merkv/src/encoding.rs`: the definite array of eight items, head `0x88`, in the table's order and major types; the signed bytes as `merkv-entry-v1`, a zero byte and the seven-item array, head `0x87`; "more than 66 KiB in all — checked before decoding a single head"; any byte after the eighth item refused (001 FR-002)
-- [ ] T012 [P] The wrapped cryptography in `crates/merkv/src/crypto.rs`: Ed25519 signing and strict verification with `ed25519-dalek` 3 (`verify_strict`: the scalar below the group order, the key a valid point not of small order) under `merkv-entry-v1` and a zero byte; the digest as BLAKE3 in key-derivation mode under `merkv-entry-digest-v1` over the whole encoding (001 FR-003, FR-004); nothing of either crate in a public signature
-- [ ] T013 The entry's assembly in `crates/merkv/src/entry.rs`: `Entry::decode` (bounds, then encoding), `Entry::verify`, `Entry::digest`, the signed bytes for a signer; the module's error `entry::Error` with the operation — encode, decode, sign, verify, stamp, compare —, the collection, key and author where known, the cause and the limit or value (001 FR-013) (depends on T010–T012)
-- [ ] T014 [P] The clock interface in `crates/merkv/src/clock.rs`: `trait Clock: Send + Sync + 'static { fn now(&self) -> Option<u64>; }` in µs since 1970; `SystemClock`, giving none before 2026-01-01 (research R5)
-- [ ] T015 [P] The storage interface in `crates/merkv/src/storage/mod.rs`: `Batch` — "`collection`; `keep: Vec<(Key, Bytes)>` — canonical encodings; `drop: Vec<Key>`; `proofs_add`, `proofs_drop`; `clock: Stamp`"; `Loaded` — "every stored entry's encoding, the proofs, the clock — or nothing, for a new collection"; `trait Storage: Send + 'static` with `load` and `store`, `store` "returning once durable"; `StorageError` with the operation — open, load, store, close —, the collection and key where known, the storage's own error as its source (003 FR-001, FR-008)
-- [ ] T016 [P] The in-memory storage in `crates/merkv/src/storage/memory.rs`: keeps what it is given while the program runs, and nothing after (003 FR-005)
-- [ ] T017 [P] Document `docs/entry.md`, `docs/encoding.md`, `docs/crypto.md`, `docs/clock.md` and the interface part of `docs/storage.md`
+- [X] T010 [P] The entry's types in `crates/merkv/src/entry.rs` — "`version` `u8` `1`"; "`collection` `CollectionId([u8; 32])` 32 bytes"; "`key` `Key(Vec<u8>)` 1–256 bytes"; "`author` `Author([u8; 32])` an Ed25519 public key"; "`stamp` `Stamp { time: u64, counter: u32 }` time in µs since 1970"; "`value` `Value(Vec<u8>)` 0–65 536 bytes"; "`signature` `[u8; 64]` Ed25519"; the digest `Digest([u8; 32])`; no kind, no removal mark, no lifetime (001 FR-001, FR-010); the read-only accessors of contracts/api.md *The entry*
+- [X] T011 [P] The canonical encoder and strict decoder in `crates/merkv/src/encoding.rs`: the definite array of eight items, head `0x88`, in the table's order and major types; the signed bytes as `merkv-entry-v1`, a zero byte and the seven-item array, head `0x87`; "more than 66 KiB in all — checked before decoding a single head"; any byte after the eighth item refused (001 FR-002)
+- [X] T012 [P] The wrapped cryptography in `crates/merkv/src/crypto.rs`: Ed25519 signing and strict verification with `ed25519-dalek` 3 (`verify_strict`: the scalar below the group order, the key a valid point not of small order) under `merkv-entry-v1` and a zero byte; the digest as BLAKE3 in key-derivation mode under `merkv-entry-digest-v1` over the whole encoding (001 FR-003, FR-004); nothing of either crate in a public signature
+- [X] T013 The entry's assembly in `crates/merkv/src/entry.rs`: `Entry::decode` (bounds, then encoding), `Entry::verify`, `Entry::digest`, the signed bytes for a signer; the module's error `entry::Error` with the operation — encode, decode, sign, verify, stamp, compare —, the collection, key and author where known, the cause and the limit or value (001 FR-013) (depends on T010–T012)
+- [X] T014 [P] The clock interface in `crates/merkv/src/clock.rs`: `trait Clock: Send + Sync + 'static { fn now(&self) -> Option<u64>; }` in µs since 1970; `SystemClock`, giving none before 2026-01-01 (research R5)
+- [X] T015 [P] The storage interface in `crates/merkv/src/storage/mod.rs`: `Batch` — "`collection`; `keep: Vec<(Key, Bytes)>` — canonical encodings; `drop: Vec<Key>`; `proofs_add`, `proofs_drop`; `clock: Stamp`"; `Loaded` — "every stored entry's encoding, the proofs, the clock — or nothing, for a new collection"; `trait Storage: Send + 'static` with `load` and `store`, `store` "returning once durable"; `StorageError` with the operation — open, load, store, close —, the collection and key where known, the storage's own error as its source (003 FR-001, FR-008)
+- [X] T016 [P] The in-memory storage in `crates/merkv/src/storage/memory.rs`: keeps what it is given while the program runs, and nothing after (003 FR-005)
+- [X] T017 [P] Document `docs/entry.md`, `docs/encoding.md`, `docs/crypto.md`, `docs/clock.md` and the interface part of `docs/storage.md`
 
 **Checkpoint**: an entry can be made, encoded, signed, decoded and verified; a storage can be implemented
 
@@ -83,12 +83,12 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for E-US1
 
-- [ ] T018 [P] [E-US1] Convergence test in `crates/merkv/src/entry.rs` (`#[cfg(test)]`): eight throwaway authors, sixteen keys, a thousand orders with repeats from a seeded generator of the test's own — no property-testing package (research R10)
-- [ ] T019 [P] [E-US1] Order test in `crates/merkv/src/entry.rs`: time, then counter, then author, then digest, each as unsigned bytes; an identical entry changes nothing
+- [X] T018 [P] [E-US1] Convergence test in `crates/merkv/src/entry.rs` (`#[cfg(test)]`): eight throwaway authors, sixteen keys, a thousand orders with repeats from a seeded generator of the test's own — no property-testing package (research R10)
+- [X] T019 [P] [E-US1] Order test in `crates/merkv/src/entry.rs`: time, then counter, then author, then digest, each as unsigned bytes; an identical entry changes nothing
 
 ### Implementation for E-US1
 
-- [ ] T020 [E-US1] `Ord for Entry` as "`(stamp.time, stamp.counter, author, digest)`, compared field by field, bytes in their order", and the merge "the greater is kept; an identical one changes nothing", in `crates/merkv/src/entry.rs`
+- [X] T020 [E-US1] `Ord for Entry` as "`(stamp.time, stamp.counter, author, digest)`, compared field by field, bytes in their order", and the merge "the greater is kept; an identical one changes nothing", in `crates/merkv/src/entry.rs`
 
 **Checkpoint**: E-US1 verified on its own
 
@@ -102,11 +102,11 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for E-US2
 
-- [ ] T021 [P] [E-US2] Stamp tests in `crates/merkv/src/entry.rs`: no clock; a clock an hour behind; a clock ahead; two writes in one microsecond; the counter's overflow; the copy's clock never moving back
+- [X] T021 [P] [E-US2] Stamp tests in `crates/merkv/src/entry.rs`: no clock; a clock an hour behind; a clock ahead; two writes in one microsecond; the counter's overflow; the copy's clock never moving back
 
 ### Implementation for E-US2
 
-- [ ] T022 [E-US2] The next stamp in `crates/merkv/src/entry.rs`: "`time = max(writer clock or 0, clock.time)`; `counter = 0` if `time > clock.time`, else `clock.counter + 1`; on counter overflow, `time + 1` and `counter = 0`"; the copy's clock moved by every write and every entry kept, never back; no clock read to decide a winner
+- [X] T022 [E-US2] The next stamp in `crates/merkv/src/entry.rs`: "`time = max(writer clock or 0, clock.time)`; `counter = 0` if `time > clock.time`, else `clock.counter + 1`; on counter overflow, `time + 1` and `counter = 0`"; the copy's clock moved by every write and every entry kept, never back; no clock read to decide a winner
 
 **Checkpoint**: E-US1 and E-US2 verified, each on its own
 
@@ -120,12 +120,12 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for E-US3
 
-- [ ] T023 [P] [E-US3] Refusal tests in `crates/merkv/src/entry.rs`: one case per check, each with a throwaway key, each naming its check; an entry far in the future refused and then taken once the clock has caught up; the cheaper check refusing first when two fail
-- [ ] T024 [P] [E-US3] Timing test in `crates/merkv/src/entry.rs`: checking the form and signature of the largest entry under 1 ms in a release-profile run, reported, not asserted in debug
+- [X] T023 [P] [E-US3] Refusal tests in `crates/merkv/src/entry.rs`: one case per check, each with a throwaway key, each naming its check; an entry far in the future refused and then taken once the clock has caught up; the cheaper check refusing first when two fail
+- [X] T024 [P] [E-US3] Timing test in `crates/merkv/src/entry.rs`: checking the form and signature of the largest entry under 1 ms in a release-profile run, reported, not asserted in debug
 
 ### Implementation for E-US3
 
-- [ ] T025 [E-US3] `entry::check` in `crates/merkv/src/entry.rs`: "sizes and fields → canonical encoding → collection → future bound (only when the copy has a clock) → strict signature → proofs held"; the future bound "0–3 600 s", default "300 s"
+- [X] T025 [E-US3] `entry::check` in `crates/merkv/src/entry.rs`: "sizes and fields → canonical encoding → collection → future bound (only when the copy has a clock) → strict signature → proofs held"; the future bound "0–3 600 s", default "300 s"
 
 **Checkpoint**: an entry is judged on its own exactly as 001 says
 
@@ -139,16 +139,16 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for C-US1
 
-- [ ] T026 [P] [C-US1] Core tests in `crates/merkv/src/collection/mod.rs`: write then read; list a prefix one page at a time, each page saying where the next starts; count; remove, then read absent; a configuration out of range refused naming the option, its value and its bound; a read-only collection (no signer) refusing a write; a signer that fails releasing nothing and not reusing the stamp
-- [ ] T027 [P] [C-US1] Runtime tests in `crates/merkv/src/runtime/mod.rs`: the same scenario through `Store` and `Collection`; a storage that fails a batch leaving the collection as before, the change reported failed with the cause, nothing published (003 FR-002); the changes gathered while a batch is in flight stored together in the next
+- [X] T026 [P] [C-US1] Core tests in `crates/merkv/src/collection/mod.rs`: write then read; list a prefix one page at a time, each page saying where the next starts; count; remove, then read absent; a configuration out of range refused naming the option, its value and its bound; a read-only collection (no signer) refusing a write; a signer that fails releasing nothing and not reusing the stamp
+- [X] T027 [P] [C-US1] Runtime tests in `crates/merkv/src/runtime/mod.rs`: the same scenario through `Store` and `Collection`; a storage that fails a batch leaving the collection as before, the change reported failed with the cause, nothing published (003 FR-002); the changes gathered while a batch is in flight stored together in the next
 
 ### Implementation for C-US1
 
-- [ ] T028 [P] [C-US1] The signer in `crates/merkv/src/signer.rs`: `trait Signer` with `public_key` and `sign`; `KeySigner` over a 32-byte Ed25519 secret the application hands in, "zeroized on drop", making no key; `SignerError`; a signer handed only `merkv-entry-v1`, a zero byte and an entry's signed bytes (002 FR-005)
-- [ ] T029 [P] [C-US1] The configuration in `crates/merkv/src/collection/mod.rs`: `Config` — "`id` `CollectionId` 32 bytes — (required)"; "`policy` `Box<dyn WriterPolicy>` default `Policy::None`"; "`validator` `Option<Box<dyn Validator>>` default none: every value accepted"; "`signer` `Option<Box<dyn Signer>>` default none: read-only"; "`max_entries` `u32` 1–1 048 576, default 4 096"; "`max_bytes` `u64` up to 4 GiB, default 16 MiB"; "`page` `u16` 1–4 096, default 256"; "`future_bound` `Duration` 0–3 600 s, default 300 s"; validated whole, the first option out of range named with its value and bound (002 FR-001)
-- [ ] T030 [C-US1] The core `collection::Core` in `crates/merkv/src/collection/mod.rs`, with no input or output: writes in two steps — stamp and bytes to sign, then the signature — (002 FR-006); hard removal taking the entry out of memory and storage in one batch, keeping only the copy's clock (002 FR-007); reads, pages and count (002 FR-011); one batch in flight, the changes meanwhile judged against the state it will leave and gathered into the next; a failed batch failing its changes and judging the gathered ones again (research R6; data-model *The life of a change*); the module's errors `OpenError`, `WriteError`, `RemoveError`, `ReadError` (002 FR-015)
-- [ ] T031 [C-US1] The driver in `crates/merkv/src/runtime/mod.rs` and `crates/merkv/src/runtime/writer.rs`: `Store::open(storage, clock)`, `Store::collection(config)`, the `Collection` handle of contracts/api.md; one task per collection owning its core; the signer on tokio's blocking pool; one thread per storage storing batches one at a time and confirming each; an entry reported, published and readable only after its batch is confirmed (003 FR-002)
-- [ ] T032 [P] [C-US1] Document `docs/signer.md`, `docs/collection.md` and `docs/runtime.md`
+- [X] T028 [P] [C-US1] The signer in `crates/merkv/src/signer.rs`: `trait Signer` with `public_key` and `sign`; `KeySigner` over a 32-byte Ed25519 secret the application hands in, "zeroized on drop", making no key; `SignerError`; a signer handed only `merkv-entry-v1`, a zero byte and an entry's signed bytes (002 FR-005)
+- [X] T029 [P] [C-US1] The configuration in `crates/merkv/src/collection/mod.rs`: `Config` — "`id` `CollectionId` 32 bytes — (required)"; "`policy` `Box<dyn WriterPolicy>` default `Policy::None`"; "`validator` `Option<Box<dyn Validator>>` default none: every value accepted"; "`signer` `Option<Box<dyn Signer>>` default none: read-only"; "`max_entries` `u32` 1–1 048 576, default 4 096"; "`max_bytes` `u64` up to 4 GiB, default 16 MiB"; "`page` `u16` 1–4 096, default 256"; "`future_bound` `Duration` 0–3 600 s, default 300 s"; validated whole, the first option out of range named with its value and bound (002 FR-001)
+- [X] T030 [C-US1] The core `collection::Core` in `crates/merkv/src/collection/mod.rs`, with no input or output: writes in two steps — stamp and bytes to sign, then the signature — (002 FR-006); hard removal taking the entry out of memory and storage in one batch, keeping only the copy's clock (002 FR-007); reads, pages and count (002 FR-011); one batch in flight, the changes meanwhile judged against the state it will leave and gathered into the next; a failed batch failing its changes and judging the gathered ones again (research R6; data-model *The life of a change*); the module's errors `OpenError`, `WriteError`, `RemoveError`, `ReadError` (002 FR-015)
+- [X] T031 [C-US1] The driver in `crates/merkv/src/runtime/mod.rs` and `crates/merkv/src/runtime/writer.rs`: `Store::open(storage, clock)`, `Store::collection(config)`, the `Collection` handle of contracts/api.md; one task per collection owning its core; the signer on tokio's blocking pool; one thread per storage storing batches one at a time and confirming each; an entry reported, published and readable only after its batch is confirmed (003 FR-002)
+- [X] T032 [P] [C-US1] Document `docs/signer.md`, `docs/collection.md` and `docs/runtime.md`
 
 **Checkpoint**: an application keeps its own settings in memory — the MVP
 
@@ -162,12 +162,12 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for C-US2
 
-- [ ] T033 [P] [C-US2] Apply tests in `crates/merkv/src/collection/mod.rs`: each verdict — `Kept { winner }`, `NotGreater { held }`, `Refused { check, reason }` for each `Check`; a policy and a validator that panic or fail counted as refusals; an entry of another collection never kept, read or published
+- [X] T033 [P] [C-US2] Apply tests in `crates/merkv/src/collection/mod.rs`: each verdict — `Kept { winner }`, `NotGreater { held }`, `Refused { check, reason }` for each `Check`; a policy and a validator that panic or fail counted as refusals; an entry of another collection never kept, read or published
 
 ### Implementation for C-US2
 
-- [ ] T034 [P] [C-US2] The interfaces in `crates/merkv/src/policy.rs`: `trait WriterPolicy { fn allows(&self, author: &[u8; 32], key: &[u8]) -> Result<(), Refusal>; }`, `trait Validator { fn validates(&self, entry: &Entry) -> Result<(), Refusal>; }` given the whole entry, `Refusal { reason: String }`; "a policy or validator that panics, or returns an error, has refused" (002 FR-002, FR-004)
-- [ ] T035 [C-US2] `Core::apply` in `crates/merkv/src/collection/mod.rs`: the entry checked on its own (001 FR-012), then against the collection's identifier, the policy, the validator and the bounds, then by the order against the entry held; the `Verdict` and its `Check` of data-model *Verdict* (002 FR-008, FR-014); `Collection::apply` in `crates/merkv/src/runtime/mod.rs`
+- [X] T034 [P] [C-US2] The interfaces in `crates/merkv/src/policy.rs`: `trait WriterPolicy { fn allows(&self, author: &[u8; 32], key: &[u8]) -> Result<(), Refusal>; }`, `trait Validator { fn validates(&self, entry: &Entry) -> Result<(), Refusal>; }` given the whole entry, `Refusal { reason: String }`; "a policy or validator that panics, or returns an error, has refused" (002 FR-002, FR-004)
+- [X] T035 [C-US2] `Core::apply` in `crates/merkv/src/collection/mod.rs`: the entry checked on its own (001 FR-012), then against the collection's identifier, the policy, the validator and the bounds, then by the order against the entry held; the `Verdict` and its `Check` of data-model *Verdict* (002 FR-008, FR-014); `Collection::apply` in `crates/merkv/src/runtime/mod.rs`
 
 **Checkpoint**: C-US1 and C-US2 verified, each on its own
 
@@ -181,11 +181,11 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for C-US3
 
-- [ ] T036 [P] [C-US3] Policy tests in `crates/merkv/src/policy.rs`: `None` refuses all; `OwnKey` allows only keys beginning with the author's 32 bytes; `Authors` allows each named author on every key or under its prefix; `Function` calls the closure
+- [X] T036 [P] [C-US3] Policy tests in `crates/merkv/src/policy.rs`: `None` refuses all; `OwnKey` allows only keys beginning with the author's 32 bytes; `Authors` allows each named author on every key or under its prefix; `Function` calls the closure
 
 ### Implementation for C-US3
 
-- [ ] T037 [C-US3] `Policy { None, OwnKey, Authors(Vec<Grant>), Function(..) }` in `crates/merkv/src/policy.rs`, `None` the policy of a collection given no other; document `docs/policy.md`
+- [X] T037 [C-US3] `Policy { None, OwnKey, Authors(Vec<Grant>), Function(..) }` in `crates/merkv/src/policy.rs`, `None` the policy of a collection given no other; document `docs/policy.md`
 
 **Checkpoint**: the three P1 stories of 002 verified
 
@@ -199,12 +199,12 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for S-US1
 
-- [ ] T038 [P] [S-US1] End-to-end test in `crates/merkv/tests/collections.rs`: a hundred keys written, the store closed and opened again, every entry identical, the copy's clock restored so a writer with no clock still stamps above; two programs (or two opens) on one file, the second refused (003 FR-006)
+- [X] T038 [P] [S-US1] End-to-end test in `crates/merkv/tests/collections.rs`: a hundred keys written, the store closed and opened again, every entry identical, the copy's clock restored so a writer with no clock still stamps above; two programs (or two opens) on one file, the second refused (003 FR-006)
 
 ### Implementation for S-US1
 
-- [ ] T039 [S-US1] `DiskStorage::open(path)` in `crates/merkv/src/storage/disk.rs`, feature `disk`: the tables of contracts/storage-format.md — `merkv.format` (`"version"` → `u32` `1`), `merkv.clocks` (identifier → "12 bytes: the copy's clock, time then counter, big-endian"), `merkv.entries.<id>` (key → canonical encoding), `merkv.proofs.<id>` (`u64` order → "the two entries' encodings, each preceded by its length as a big-endian `u32`"), `<id>` in lowercase hexadecimal; a file of another version refused, naming it; one batch one write transaction with immediate durability, `store` returning only then; a commit or sync that fails is a failed batch; every call into redb under `catch_unwind`, a panic becoming `StorageError::Damaged` with the operation and message; a database that failed or panicked closed and never used again, the next batch opening the file anew; redb's integrity check run when the file opens, a file it cannot repair refused, naming the cause
-- [ ] T040 [P] [S-US1] Document the on-disk storage in `docs/storage.md`, saying that entries are stored as they are, readable by whoever reads the file, secrecy at rest being the application's or the medium's (003 FR-007); and that a redb file takes about 1 MiB however few entries it holds
+- [X] T039 [S-US1] `DiskStorage::open(path)` in `crates/merkv/src/storage/disk.rs`, feature `disk`: the tables of contracts/storage-format.md — `merkv.format` (`"version"` → `u32` `1`), `merkv.clocks` (identifier → "12 bytes: the copy's clock, time then counter, big-endian"), `merkv.entries.<id>` (key → canonical encoding), `merkv.proofs.<id>` (`u64` order → "the two entries' encodings, each preceded by its length as a big-endian `u32`"), `<id>` in lowercase hexadecimal; a file of another version refused, naming it; one batch one write transaction with immediate durability, `store` returning only then; a commit or sync that fails is a failed batch; every call into redb under `catch_unwind`, a panic becoming `StorageError::Damaged` with the operation and message; a database that failed or panicked closed and never used again, the next batch opening the file anew; redb's integrity check run when the file opens, a file it cannot repair refused, naming the cause
+- [X] T040 [P] [S-US1] Document the on-disk storage in `docs/storage.md`, saying that entries are stored as they are, readable by whoever reads the file, secrecy at rest being the application's or the medium's (003 FR-007); and that a redb file takes about 1 MiB however few entries it holds
 
 **Checkpoint**: settings survive a restart
 
@@ -218,9 +218,9 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for S-US2
 
-- [ ] T041 [S-US2] A volatile backend beneath redb in `crates/merkv/src/storage/disk.rs` (`#[cfg(test)]`, the only place that names redb's backend interface): every write held in a cache until synced; a cut after a seeded number of operations lets a random part of the cache reach the file — each write whole or cut short, in any order — and nothing more; a sync made to fail drops what it was to write; the randomness from a seeded generator of the test's own (research R10)
-- [ ] T042 [S-US2] The power-loss suite in `crates/merkv/src/storage/disk.rs` (`#[cfg(test)]`): numbered batches stored through the volatile backend, a thousand cuts, the file opened after each with every confirmed batch present and no batch half there; a failed sync failing its batch with the collection unchanged, and the next batch storing through a fresh database (depends on T041)
-- [ ] T043 [P] [S-US2] Add the real card's check to `specs/003-storage/checklists/field.md`: on a Raspberry Pi with an SD card, store batches in a loop, pull the power, open the file
+- [X] T041 [S-US2] A volatile backend beneath redb in `crates/merkv/src/storage/disk.rs` (`#[cfg(test)]`, the only place that names redb's backend interface): every write held in a cache until synced; a cut after a seeded number of operations lets a random part of the cache reach the file — each write whole or cut short, in any order — and nothing more; a sync made to fail drops what it was to write; the randomness from a seeded generator of the test's own (research R10)
+- [X] T042 [S-US2] The power-loss suite in `crates/merkv/src/storage/disk.rs` (`#[cfg(test)]`): numbered batches stored through the volatile backend, a thousand cuts, the file opened after each with every confirmed batch present and no batch half there; a failed sync failing its batch with the collection unchanged, and the next batch storing through a fresh database (depends on T041)
+- [X] T043 [P] [S-US2] Add the real card's check to `specs/003-storage/checklists/field.md`: on a Raspberry Pi with an SD card, store batches in a loop, pull the power, open the file
 
 **Checkpoint**: crashes leave all or nothing
 
@@ -234,11 +234,11 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for S-US3
 
-- [ ] T044 [P] [S-US3] Damage tests in `crates/merkv/tests/collections.rs`: a byte flipped inside a stored entry; an entry of another collection written into the table; each stops the opening, naming the key and the cause; 4 096 entries opened and checked, timed against 003 SC-004
+- [X] T044 [P] [S-US3] Damage tests in `crates/merkv/tests/collections.rs`: a byte flipped inside a stored entry; an entry of another collection written into the table; each stops the opening, naming the key and the cause; 4 096 entries opened and checked, timed against 003 SC-004
 
 ### Implementation for S-US3
 
-- [ ] T045 [S-US3] The load path of `Core` in `crates/merkv/src/collection/mod.rs`: every stored entry checked on its own (001 FR-012, the future bound left out) and against the collection's identifier, the opening refused at the first that fails, naming its key and cause; every stored entry then judged by the policy and the validator, those refused taken out by a hard removal and published (003 FR-004)
+- [X] T045 [S-US3] The load path of `Core` in `crates/merkv/src/collection/mod.rs`: every stored entry checked on its own (001 FR-012, the future bound left out) and against the collection's identifier, the opening refused at the first that fails, naming its key and cause; every stored entry then judged by the policy and the validator, those refused taken out by a hard removal and published (003 FR-004)
 
 **Checkpoint**: every P1 story of the three specifications verified
 
@@ -252,11 +252,11 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for E-US4
 
-- [ ] T046 [P] [E-US4] Equivocation tests in `crates/merkv/src/collection/mod.rs`: neither entry kept, whichever arrives first; the proof kept and stored; the bound of 64 proofs, "the oldest leaving first"; a later entry of that author for that key with a stamp not greater refused, one greater kept
+- [X] T046 [P] [E-US4] Equivocation tests in `crates/merkv/src/collection/mod.rs`: neither entry kept, whichever arrives first; the proof kept and stored; the bound of 64 proofs, "the oldest leaving first"; a later entry of that author for that key with a stamp not greater refused, one greater kept
 
 ### Implementation for E-US4
 
-- [ ] T047 [E-US4] `entry::Proof` in `crates/merkv/src/entry.rs` and its handling in `Core` (`crates/merkv/src/collection/mod.rs`): "At most 64 per collection, the oldest leaving first"; "every entry of that author for that key with a stamp not greater than the proof's is refused"; the proofs in every batch (`proofs_add`, `proofs_drop`) and loaded with the collection; the event `Equivocation(Proof)`
+- [X] T047 [E-US4] `entry::Proof` in `crates/merkv/src/entry.rs` and its handling in `Core` (`crates/merkv/src/collection/mod.rs`): "At most 64 per collection, the oldest leaving first"; "every entry of that author for that key with a stamp not greater than the proof's is refused"; the proofs in every batch (`proofs_add`, `proofs_drop`) and loaded with the collection; the event `Equivocation(Proof)`
 
 **Checkpoint**: E-US4 verified on its own
 
@@ -270,11 +270,11 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for E-US5
 
-- [ ] T048 [E-US5] The scenario in `crates/merkv/src/collection/mod.rs` (`#[cfg(test)]`), on the in-memory storage and again on disk in `crates/merkv/tests/collections.rs`, the copy's clock reloaded across a restart
+- [X] T048 [E-US5] The scenario in `crates/merkv/src/collection/mod.rs` (`#[cfg(test)]`), on the in-memory storage and again on disk in `crates/merkv/tests/collections.rs`, the copy's clock reloaded across a restart
 
 ### Implementation for E-US5
 
-- [ ] T049 [E-US5] Make sure the copy's clock moves on every entry kept, stays after a hard removal and after a failed batch, travels in every batch and loads with the collection, in `crates/merkv/src/collection/mod.rs`
+- [X] T049 [E-US5] Make sure the copy's clock moves on every entry kept, stays after a hard removal and after a failed batch, travels in every batch and loads with the collection, in `crates/merkv/src/collection/mod.rs`
 
 **Checkpoint**: every story of 001 verified
 
@@ -288,12 +288,12 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for C-US4
 
-- [ ] T050 [P] [C-US4] Subscription tests in `crates/merkv/src/runtime/mod.rs`: `Held` for every entry first, then `Kept { entry, replaced }`, `Removed { key, entry, why }`, `Refused { entry_digest, check, reason }`, `Equivocation(Proof)` in the order the copy made them; a subscriber that falls behind ended with `Ended { why }`; 4 096 entries, then changes, counted
+- [X] T050 [P] [C-US4] Subscription tests in `crates/merkv/src/runtime/mod.rs`: `Held` for every entry first, then `Kept { entry, replaced }`, `Removed { key, entry, why }`, `Refused { entry_digest, check, reason }`, `Equivocation(Proof)` in the order the copy made them; a subscriber that falls behind ended with `Ended { why }`; 4 096 entries, then changes, counted
 
 ### Implementation for C-US4
 
-- [ ] T051 [P] [C-US4] The events in `crates/merkv/src/collection/events.rs`, as data-model *Events* lists them, with `Removal::Asked` and `Removal::Refused { check, reason }`
-- [ ] T052 [C-US4] `Collection::subscribe` and `Subscription::next` in `crates/merkv/src/runtime/mod.rs`: one bounded channel per subscriber (research R8), the held entries first under the collection's task so nothing slips between them and the changes, the subscriber that falls behind ended
+- [X] T051 [P] [C-US4] The events in `crates/merkv/src/collection/events.rs`, as data-model *Events* lists them, with `Removal::Asked` and `Removal::Refused { check, reason }`
+- [X] T052 [C-US4] `Collection::subscribe` and `Subscription::next` in `crates/merkv/src/runtime/mod.rs`: one bounded channel per subscriber (research R8), the held entries first under the collection's task so nothing slips between them and the changes, the subscriber that falls behind ended
 
 **Checkpoint**: C-US4 verified on its own
 
@@ -307,11 +307,11 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for C-US5
 
-- [ ] T053 [P] [C-US5] Bounds tests in `crates/merkv/src/collection/bounds.rs`: `max_entries` and `max_bytes` each reached; a new key refused once, with the key and the bound; a held key replaced when the bytes after fit, refused when they do not
+- [X] T053 [P] [C-US5] Bounds tests in `crates/merkv/src/collection/bounds.rs`: `max_entries` and `max_bytes` each reached; a new key refused once, with the key and the bound; a held key replaced when the bytes after fit, refused when they do not
 
 ### Implementation for C-US5
 
-- [ ] T054 [C-US5] The accounting in `crates/merkv/src/collection/bounds.rs`, used by write and apply in `crates/merkv/src/collection/mod.rs`: "`max_entries` `u32` 1–1 048 576", "`max_bytes` `u64` up to 4 GiB", counted on the canonical encodings held
+- [X] T054 [C-US5] The accounting in `crates/merkv/src/collection/bounds.rs`, used by write and apply in `crates/merkv/src/collection/mod.rs`: "`max_entries` `u32` 1–1 048 576", "`max_bytes` `u64` up to 4 GiB", counted on the canonical encodings held
 
 **Checkpoint**: C-US5 verified on its own
 
@@ -325,11 +325,11 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for C-US6
 
-- [ ] T055 [P] [C-US6] The scenario in `crates/merkv/src/collection/mod.rs` (`#[cfg(test)]`), checking the removals reached the storage in one batch
+- [X] T055 [P] [C-US6] The scenario in `crates/merkv/src/collection/mod.rs` (`#[cfg(test)]`), checking the removals reached the storage in one batch
 
 ### Implementation for C-US6
 
-- [ ] T056 [C-US6] `Core::judge_again` and `Collection::judge_again` (`crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`): the policy and the validator replaced or told they changed, every held entry judged again, each refused taken out by a hard removal and published as `Removed { why: Removal::Refused { .. } }`; `JudgeError`
+- [X] T056 [C-US6] `Core::judge_again` and `Collection::judge_again` (`crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`): the policy and the validator replaced or told they changed, every held entry judged again, each refused taken out by a hard removal and published as `Removed { why: Removal::Refused { .. } }`; `JudgeError`
 
 **Checkpoint**: C-US6 verified on its own
 
@@ -343,11 +343,11 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for S-US4
 
-- [ ] T057 [S-US4] One behaviour suite in `crates/merkv/tests/storages.rs`, run over `MemoryStorage`, `DiskStorage` and a map-backed storage written in the test: load of a new collection; batches keeping, dropping, adding and removing proofs, writing the clock; a failing `store` leaving the collection as before
+- [X] T057 [S-US4] One behaviour suite in `crates/merkv/tests/storages.rs`, run over `MemoryStorage`, `DiskStorage` and a map-backed storage written in the test: load of a new collection; batches keeping, dropping, adding and removing proofs, writing the clock; a failing `store` leaving the collection as before
 
 ### Implementation for S-US4
 
-- [ ] T058 [S-US4] Whatever the suite finds missing in `crates/merkv/src/storage/mod.rs`; document writing a storage in `docs/storage.md`
+- [X] T058 [S-US4] Whatever the suite finds missing in `crates/merkv/src/storage/mod.rs`; document writing a storage in `docs/storage.md`
 
 **Checkpoint**: every P2 story verified
 
@@ -361,11 +361,11 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ### Tests for C-US7
 
-- [ ] T059 [P] [C-US7] Judge tests in `crates/merkv/src/collection/mod.rs`: for each verdict of T033, `judge` and `apply` agree, and after `judge` the state, the published events and the storage's batches are unchanged
+- [X] T059 [P] [C-US7] Judge tests in `crates/merkv/src/collection/mod.rs`: for each verdict of T033, `judge` and `apply` agree, and after `judge` the state, the published events and the storage's batches are unchanged
 
 ### Implementation for C-US7
 
-- [ ] T060 [C-US7] `Core::judge` and `Collection::judge` (`crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`), sharing `apply`'s checks and changing nothing
+- [X] T060 [C-US7] `Core::judge` and `Collection::judge` (`crates/merkv/src/collection/mod.rs`, `crates/merkv/src/runtime/mod.rs`), sharing `apply`'s checks and changing nothing
 
 **Checkpoint**: every story of the three specifications verified
 
@@ -373,7 +373,7 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 ## Phase 19: Without tokio
 
-- [ ] T061 [P] Build and test the crate with `--no-default-features`: `collection::Core` public, driven by a test that feeds it calls, entries, the time and the storage's results and carries out its batches, signing and events (contracts/api.md, *Without tokio*); add the build to `tests/native.sh check`
+- [X] T061 [P] Build and test the crate with `--no-default-features`: `collection::Core` public, driven by a test that feeds it calls, entries, the time and the storage's results and carries out its batches, signing and events (contracts/api.md, *Without tokio*); add the build to `tests/native.sh check`
 
 ---
 
@@ -381,12 +381,12 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 
 **Purpose**: no commit leaves the specification and the code disagreeing. This phase is not optional and not the last thing remembered: it is what ends the feature.
 
-- [ ] T062 Measure on this Raspberry Pi 4, release profile: 002 SC-001 (a write and a read under 1 ms, in memory), 002 SC-004 (4 096 entries from elsewhere under 2 s, on disk), 001 SC-004 (a check under 1 ms), 003 SC-004 (4 096 entries opened); record the figures in `docs/collection.md` and `docs/storage.md`
-- [ ] T063 Update the state of every requirement of `specs/001-entries/spec.md` (FR-001 to FR-013), `specs/002-collections/spec.md` (FR-001 to FR-015) and `specs/003-storage/spec.md` (FR-001 to FR-008) — `[pending]` → `[implemented]`, 003 FR-006 with its real-card item in `checklists/field.md`
-- [ ] T064 Remove from `specs/deviations.md` the row of every requirement that stopped being `[pending]` — in the same commit that changes its state; the list ends empty
-- [ ] T065 Fill **Code** and **Test** of every requirement with the real paths
-- [ ] T066 [P] Correct in `docs/` and `README.md` (*The road to 1.0*) what the feature made false; every module has its document and its line in `docs/organization.md`
-- [ ] T067 Run `mise run test`, `mise run lint`, `mise run clippy` and `mise run spec-status` (expect 36 implemented or field validation, 0 pending, 0 deviations); prune the build artifacts no longer used
+- [X] T062 Measure on this Raspberry Pi 4, release profile: 002 SC-001 (a write and a read under 1 ms, in memory), 002 SC-004 (4 096 entries from elsewhere under 2 s, on disk), 001 SC-004 (a check under 1 ms), 003 SC-004 (4 096 entries opened); record the figures in `docs/collection.md` and `docs/storage.md`
+- [X] T063 Update the state of every requirement of `specs/001-entries/spec.md` (FR-001 to FR-013), `specs/002-collections/spec.md` (FR-001 to FR-015) and `specs/003-storage/spec.md` (FR-001 to FR-008) — `[pending]` → `[implemented]`, 003 FR-006 with its real-card item in `checklists/field.md`
+- [X] T064 Remove from `specs/deviations.md` the row of every requirement that stopped being `[pending]` — in the same commit that changes its state; the list ends empty
+- [X] T065 Fill **Code** and **Test** of every requirement with the real paths
+- [X] T066 [P] Correct in `docs/` and `README.md` (*The road to 1.0*) what the feature made false; every module has its document and its line in `docs/organization.md`
+- [X] T067 Run `mise run test`, `mise run lint`, `mise run clippy` and `mise run spec-status` (expect 36 implemented or field validation, 0 pending, 0 deviations); prune the build artifacts no longer used
 - [ ] T068 Run `/speckit-converge` until nothing is left to add
 - [ ] T069 Move plan.md, research.md, data-model.md, quickstart.md, contracts/ and this tasks.md to `specs/002-collections/features/001-local-collections/` (`git mv`) in the PR that closes the work
 
@@ -448,3 +448,34 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 - Make sure the test fails before implementing
 - One commit per task or per logical group
 - `MERKV_STANDARDS_DIR` is not set on this host: every clause stays `(clause not verified)` until the maintainer points it at the standards
+
+---
+
+## Phase 21: Convergence
+
+**Purpose**: what `/speckit-converge` found between the plan's documents and the code, once T001–T067
+were done. No requirement is unmet; every finding is a document that says less, or other, than the
+code does.
+
+| ID | Gap | Severity | Source | Evidence |
+|---|---|---|---|---|
+| F1 | unrequested | LOW | contracts/api.md | `Store::close` in `crates/merkv/src/runtime/mod.rs`, which T038's restart needs to close a file for certain |
+| F2 | contradicts | MEDIUM | contracts/api.md | `Validator::validates` takes the entry's view, as data-model says, not `&Entry`: a write is validated before it is signed (002 FR-006) |
+| F3 | unrequested | MEDIUM | data-model *Verdict*, contracts/api.md | `Verdict::Failed { reason }`: the storage failed the batch that held the entry (003 FR-002), or the collection stopped |
+| F4 | unrequested | LOW | contracts/api.md *Errors* | `WriteError::Superseded` (a newer entry of the key kept while the write was signed) and `OpenError::Thread` (the storage's thread did not start) |
+| F5 | contradicts | LOW | plan *New dependencies*, research R2, R11, R12 | `zeroize` is no direct dependency: ed25519-dalek's feature `zeroize` wipes the key, and merkv names the crate nowhere |
+| F6 | unrequested | LOW | contracts/storage-format.md, research R7 | a new file is made under `<name>.new` and renamed into place: the power-loss suite found a file cut while redb made it unreadable |
+| F7 | partial | LOW | data-model *Entry* | the newtypes `CollectionId`, `Key`, `Author`, `Value`, `Digest`, `EntryView` are `[u8; 32]`, `Vec<u8>` and `entry::View` in the code, as contracts/api.md gives them; the version is a `u64` constant |
+| F8 | partial | LOW | plan *Source* and *Tests* | the tree lacks `src/testing.rs`, `src/collection/tests.rs`, `src/runtime/tests.rs`, `crates/merkv/tests/storages.rs` and the contracts' fixtures; the crash suite lives in `src/storage/disk.rs` (R10); `tests/spec_format.rs` stays where it is, wired by path (T003) |
+| F9 | partial | LOW | T040 | a redb file holding a few entries takes 72 KiB (measured), not about 1 MiB; `docs/storage.md` gives the measured figure |
+
+- [X] T070 [P] Add `Store::close` to `contracts/api.md`: waits until every handle of every collection is gone and its work done, then until the storage is dropped (F1)
+- [X] T071 [P] Correct `Validator::validates` in `contracts/api.md` to take `&View<'_>` (F2)
+- [X] T072 [P] Add `Verdict::Failed { reason }` to data-model *Verdict* and to `contracts/api.md` (F3)
+- [X] T073 [P] Name `WriteError::Superseded` and `OpenError::Thread` in `contracts/api.md` *Errors* (F4)
+- [X] T074 [P] Remove `zeroize` from the plan's *New dependencies* and from research R11; say in R2 and R12 that ed25519-dalek's feature does the wiping (F5)
+- [X] T075 [P] Add the new file's atomic making to `contracts/storage-format.md` *Opening* and research R7 (F6)
+- [X] T076 [P] Say in data-model *Entry* that the code gives the fields as byte arrays and slices, the names above being descriptive (F7)
+- [X] T077 [P] Complete the plan's source tree and *Tests* paragraph (F8)
+- [X] T078 [P] Record the measured size of a small file in research R7 (F9)
+

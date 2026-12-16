@@ -105,7 +105,22 @@
 
 ## 🚧 Status
 
-> 🚧 **Nothing is built yet.** This repository holds merkv's constitution, its catalogue of standards and its tooling; the first step's domains — entries, collections and storage — are specified, and the rest follow, one step at a time, through Spec Kit. Running merkv without the standard library, for microcontrollers, is being assessed as a future feature — not promised.
+> 🚧 **0.1 is built: local collections.** Signed entries and their one order, collections with their write policies, validators and bounds, the subscription, and the storages in memory and on disk — specified, implemented and tested, a thousand simulated power cuts included. Copies don't talk to each other yet: that is 0.2. One requirement waits for a real SD card pulled from its power ([field checklist](specs/003-storage/checklists/field.md)). Running merkv without the standard library, for microcontrollers, is being assessed as a future feature — not promised.
+
+```rust
+use merkv::{Config, KeySigner, MemoryStorage, Policy, Signer, Store, SystemClock};
+
+let store = Store::open(MemoryStorage::new(), SystemClock).await?;
+let signer = KeySigner::new(&secret);                 // your 32-byte Ed25519 secret
+let mut key = signer.public_key().to_vec();           // "own key": every member writes under its key
+key.extend_from_slice(b"/net/mtu");
+let mut config = Config::new(collection_id);          // the collection's 32-byte identifier
+config.signer = Some(Box::new(signer));
+config.policy = Box::new(Policy::OwnKey);
+let settings = store.collection(config).await?;
+settings.write(&key, b"1280").await?;
+assert_eq!(settings.read(&key).await?.map(|entry| entry.value().to_vec()), Some(b"1280".to_vec()));
+```
 
 ---
 
@@ -116,6 +131,8 @@
 ```sh
 mise run agent-setup -- <agent>   # Spec Kit's commands for your agent, generated and never tracked
 mise run test                     # the contracts, then the native suites in a container with no route out
+mise run check                    # compile every target, with every feature and with none
+mise run clippy                   # lint the Rust code, warnings as errors
 mise run lint                     # ShellCheck over every script
 mise run spec-status              # what the specifications still ask for
 ```

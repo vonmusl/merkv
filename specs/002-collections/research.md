@@ -27,8 +27,9 @@ philosophy and one stack ([LIT-CYGNUS]).
 
 - **Decision**: `ed25519-dalek` 3, without default features, with `zeroize` — the version cygnus locks.
   Entries are verified with `verify_strict` (RFC 8032 §5.1.7, refusing non-canonical points and small
-  orders). The signer merkv offers holds an `ed25519_dalek::SigningKey` the application hands in, and
-  zeroizes it when dropped. Both are named only inside `crypto`.
+  orders). The signer merkv offers holds an `ed25519_dalek::SigningKey` the application hands in, which
+  the crate's feature `zeroize` wipes when it is dropped; merkv itself names no `zeroize`. Both are
+  named only inside `crypto`.
 - **Audit**: Quarkslab, 2019, of the dalek crates (partial for today's version) — as cygnus records it.
 - **Alternatives**: aws-lc-rs's Ed25519 — audited and validated, but a C library and its build for a
   single primitive merkv uses in two places; ring — no strict verification.
@@ -102,7 +103,10 @@ philosophy and one stack ([LIT-CYGNUS]).
     and the file's format version. Every batch is one write transaction committed with immediate
     durability; redb's lock on the file refuses a second program. A call into redb runs under
     `std::panic::catch_unwind`, for a damaged file can make it panic rather than fail, and the panic
-    becomes the storage's error. An unknown format version is refused, naming it.
+    becomes the storage's error. An unknown format version is refused, naming it. A new file is made
+    under `<name>.new`, its format written and synced, then renamed into place and its folder synced:
+    the power-loss suite found that a cut while redb makes a file leaves one it cannot open. A file
+    holding a few entries takes 72 KiB (measured, redb 5.0.1).
 - **Why**: the batch is the unit of atomicity the specification asks for (`specs/003-storage`, FR-001,
   FR-002); redb is the engine the constitution names; a panic that crosses into the application's
   process breaks "the cause always travels with the error" (Principle XI).
@@ -142,10 +146,13 @@ philosophy and one stack ([LIT-CYGNUS]).
 ## R11 — The contracts the code brings
 
 - **Decision**: cygnus's `cargo-deps.sh` and `wrapped-libraries.sh`, adapted: the closed list of direct
-  dependencies — `ed25519-dalek`, `blake3`, `redb`, `tokio`, `thiserror`, `zeroize` — and a ceiling on
-  locked packages, measured after the first build; and each wrapped crate named only in its module.
+  dependencies — `ed25519-dalek`, `blake3`, `redb`, `tokio`, `thiserror` — and a ceiling on locked
+  packages, measured after the first build: 38; and each wrapped crate named only in its module.
+  `zeroize`, first listed, left the list: ed25519-dalek's feature wipes the key, and merkv names it
+  nowhere.
 
 ## R12 — No secret in merkv but the signer's key
 
-- **Decision**: the only secret merkv holds is the key inside the signer it offers, zeroized on drop.
+- **Decision**: the only secret merkv holds is the key inside the signer it offers, wiped on drop by
+  ed25519-dalek's feature `zeroize`.
   Entries are stored readable (`specs/003-storage`, FR-007).

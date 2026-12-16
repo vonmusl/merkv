@@ -19,6 +19,10 @@ Names are the Rust types the plan introduces; sizes and bounds are the specifica
 | `value` | `Value(Vec<u8>)` | 0–65 536 bytes | 001 FR-001 |
 | `signature` | `[u8; 64]` | Ed25519 | 001 FR-003 |
 
+The names of the types are descriptive: the code gives the identifier, the author and the digest as
+`[u8; 32]`, the key and the value as `Vec<u8>` and `&[u8]`, the entry's view as `entry::View`, and the
+version as the constant `entry::VERSION`, as [contracts/api.md](contracts/api.md) does.
+
 Derived, never stored apart: the **digest** (`Digest([u8; 32])`, BLAKE3 under
 `merkv-entry-digest-v1` over the whole encoding) and the **encoding** itself (at most 66 KiB).
 
@@ -76,7 +80,9 @@ on drop. merkv hands a signer only `merkv-entry-v1`, a zero byte and an entry's 
 
 ## Verdict (`collection::Verdict`)
 
-`Kept { winner: Entry }` · `NotGreater { held: Entry }` · `Refused { check: Check, reason: String }`.
+`Kept { winner: Entry }` · `NotGreater { held: Entry }` · `Refused { check: Check, reason: String }` ·
+`Failed { reason: String }` — judged to be kept, but the storage failed the batch that held it
+(`specs/003-storage`, FR-002), or the collection stopped.
 `Check` names the check that failed: size, encoding, collection, future, signature, equivocation,
 policy, validator, bound.
 

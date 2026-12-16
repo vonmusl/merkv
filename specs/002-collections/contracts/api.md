@@ -13,6 +13,7 @@ pub struct Store;              // one copy: one storage, one clock, its collecti
 impl Store {
     pub async fn open(storage: impl Storage, clock: impl Clock) -> Result<Store, OpenError>;
     pub async fn collection(&self, config: Config) -> Result<Collection, OpenError>;
+    pub async fn close(self);  // waits for every handle to go and its work to end, then drops the storage
 }
 
 pub struct Collection;         // a handle; cheap to clone
@@ -28,6 +29,7 @@ impl Collection {
     pub async fn subscribe(&self) -> Result<Subscription, SubscribeError>;             // FR-013
 }
 
+pub enum Verdict { Kept { winner: Entry }, NotGreater { held: Entry }, Refused { check: Check, reason: String }, Failed { reason: String } }
 pub enum Removed { Taken(Entry), Nothing }   // a key held, or nothing to take
 pub struct Page { pub entries: Vec<Entry>, pub next: Option<Vec<u8>> }
 pub struct Subscription;       // `async fn next(&mut self) -> Option<Event>`; ends with `Event::Ended`
@@ -45,7 +47,9 @@ impl Entry {
     pub fn stamp(&self) -> Stamp;            // time in µs since 1970, counter
     pub fn digest(&self) -> [u8; 32];
     pub fn encoded(&self) -> &[u8];          // the canonical bytes
+    pub fn view(&self) -> View<'_>;
 }
+pub struct View<'a>;           // an entry's fields — collection, key, value, author, stamp —, signed or not yet
 ```
 
 ## What the application plugs in
@@ -66,7 +70,7 @@ pub trait WriterPolicy: Send + Sync + 'static {
 pub enum Policy { None, OwnKey, Authors(Vec<Grant>), Function(Box<dyn Fn(&[u8; 32], &[u8]) -> Result<(), Refusal> + Send + Sync>) }
 
 pub trait Validator: Send + Sync + 'static {
-    fn validates(&self, entry: &Entry) -> Result<(), Refusal>;
+    fn validates(&self, entry: &View<'_>) -> Result<(), Refusal>;   // the entry's fields: a write is judged before it is signed
 }
 
 pub trait Storage: Send + 'static {
@@ -88,4 +92,7 @@ events it gives back. Its interface is the same state machine `runtime` drives.
 Every error is an enum of its module, with the operation, the collection and key where known, the
 cause as its source, and the limit or value (Principle XI): `OpenError`, `WriteError`, `RemoveError`,
 `JudgeError`, `ReadError`, `SubscribeError`, `SignerError`, `StorageError`, and `entry::Error` inside a
-refusal.
+refusal. Two variants answer what only the driver meets: `WriteError::Superseded`, a newer entry of the
+key kept while the write was being signed, and `OpenError::Thread`, the storage's thread not started.
+`Verdict::Failed` is the verdict of an entry whose batch the storage failed (`specs/003-storage`,
+FR-002), or whose collection stopped.

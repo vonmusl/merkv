@@ -2,11 +2,12 @@
 #
 # merkv — the native suites of the workspace, inside the test container.
 #
-#   sh tests/native.sh            cargo test, every crate of the workspace, every feature on
+#   sh tests/native.sh            cargo test, every crate of the workspace, every feature on,
+#                                 then again with none: the core without tokio or the disk
 #   sh tests/native.sh test <f>   the tests whose path holds <f>, one at a time, with their
 #                                 output, killed after five minutes
-#   sh tests/native.sh check      cargo check, every target with every feature on, and every
-#                                 library with none — the quick compile loop
+#   sh tests/native.sh check      cargo check, every target with every feature on and with
+#                                 none — the quick compile loop
 #   sh tests/native.sh clippy     cargo clippy, the same targets and features, warnings as
 #                                 errors
 #
@@ -48,11 +49,11 @@ test)
 	if [ -n "$filter" ]; then
 		command="timeout -s KILL 300 cargo test --offline --workspace --all-features $filter -- --nocapture --test-threads=1"
 	else
-		command="cargo test --offline --workspace --all-features"
+		command="cargo test --offline --workspace --all-features && cargo test --offline --workspace --no-default-features"
 	fi
 	;;
-check) command="cargo check --offline --workspace --all-targets --all-features && cargo check --offline --workspace --lib --no-default-features" ;;
-clippy) command="cargo clippy --offline --workspace --all-targets --all-features -- -D warnings && cargo clippy --offline --workspace --lib --no-default-features -- -D warnings" ;;
+check) command="cargo check --offline --workspace --all-targets --all-features && cargo check --offline --workspace --all-targets --no-default-features" ;;
+clippy) command="cargo clippy --offline --workspace --all-targets --all-features -- -D warnings && cargo clippy --offline --workspace --all-targets --no-default-features -- -D warnings" ;;
 *)
 	printf 'usage: %s [test [filter]|check|clippy]\n' "$0" >&2
 	exit 2

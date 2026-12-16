@@ -1,0 +1,49 @@
+# merkv — signed entries, collections that judge them, and the storages that keep them.
+#
+# Every direct dependency is on the closed list of tests/contracts/cargo-deps.sh, each admitted for
+# performance, reliability or simplicity (constitution, Principle XII), with its audit status in
+# specs/002-collections/research.md. The optional ones sit behind a feature each, both on by default,
+# so an application can opt out of either.
+[package]
+name = "merkv"
+description = "A replicated key-value store of signed entries: one order everywhere, every entry judged before it is kept"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["crdt", "key-value", "replication", "ed25519", "iot"]
+categories = ["database-implementations", "cryptography"]
+
+[features]
+default = ["disk", "tokio"]
+# The on-disk storage (specs/003-storage FR-006), on redb.
+disk = ["dep:redb"]
+# The driver that runs a collection's core on tokio (research R6).
+tokio = ["dep:tokio"]
+
+[dependencies]
+# The authors' signatures (specs/001-entries FR-003; research R2), verified strictly; the major
+# version cygnus locks. Its feature `zeroize` wipes the signer's secret when it is dropped
+# (specs/002-collections FR-005).
+ed25519-dalek = { version = "3", default-features = false, features = ["zeroize"] }
+# The entry's digest (specs/001-entries FR-004; research R3; AD-01, accepted by the maintainer).
+blake3 = { version = "1.8", default-features = false, features = ["std"] }
+# The on-disk storage's engine (specs/003-storage FR-006; research R7).
+redb = { version = "5.0.1", optional = true }
+# The driver (research R6): a task per collection, the blocking pool for signing, bounded channels.
+tokio = { version = "1.48", optional = true, default-features = false, features = ["rt", "sync", "macros"] }
+# Every module's error (research R9).
+thiserror = "2"
+
+[[test]]
+name = "spec_format"
+path = "../../tests/spec_format.rs"
+
+[[test]]
+name = "collections"
+required-features = ["disk", "tokio"]
+
+[[test]]
+name = "storages"
+required-features = ["disk"]

@@ -25,7 +25,10 @@ and removes its proofs, and writes the collection's clock; it commits with immed
 
 ## Opening
 
-A file with no `merkv.format` table is new, and gets version 1. Any other version is refused, naming
+A path where no file is gets a new one, made whole or not at all: under `<name>.new`, its
+`merkv.format` written with immediate durability, then renamed to the path and the folder synced — a
+power cut leaves no file at the path, or one that opens. A file with no `merkv.format` table is new,
+and gets version 1. Any other version is refused, naming
 it. Loading a collection reads its two tables and its clock; every entry is then checked as 003 FR-004
 says, by the core.
 
