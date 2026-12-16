@@ -26,7 +26,7 @@ first; only what those leave open goes to the maintainer, and no code is written
 
 | # | Question | Answer | From |
 |---|---|---|---|
-| 1 | BLAKE3's Rust implementation has no public audit: may it enter? | **Open — to the maintainer.** Proposed: yes, as Accepted Deviation AD-01 of `specs/001-entries`, as lynx took it | R3 |
+| 1 | BLAKE3's Rust implementation has no public audit: may it enter? | **Yes** (maintainer, 2026-12-16): Accepted Deviation AD-01 of `specs/001-entries` | R3 |
 | 2 | One crate or several? | One crate, `merkv`, of modules, with the `disk` and `tokio` features | R1 |
 | 3 | Which Ed25519? | `ed25519-dalek` 3, verified strictly — lynx's | R2 |
 | 4 | Which encoder for RFC 8949? | merkv's own, for the subset an entry uses; strict decoding | R4 |
@@ -44,7 +44,7 @@ first; only what those leave open goes to the maintainer, and no code is written
 | Crate | For | Reason | Audit |
 |---|---|---|---|
 | `ed25519-dalek` 3 (`zeroize`) | the signature of every entry | reliability; the version lynx locks | Quarkslab, 2019 (partial) |
-| `blake3` 1.8 (`std`) | the digest of every entry | reliability; the constitution's hash | none known — question 1 |
+| `blake3` 1.8 (`std`) | the digest of every entry | reliability; the constitution's hash | none known — 001 AD-01 |
 | `redb` 5.0.1 | the on-disk storage, feature `disk` | reliability: a transactional engine is not ours to write | none known; holds no secret |
 | `tokio` 1.48 (`rt`, `sync`, `macros`), feature `tokio` | the driver and the subscriptions | simplicity; lynx's runtime | — |
 | `thiserror` 2 | the errors of every module | simplicity; lynx's | — |
@@ -56,7 +56,7 @@ older exists: a file of another version is refused, naming it.
 
 **Cryptography**: Ed25519 (`ed25519-dalek` 3, strict verification) under `merkv-entry-v1` and a zero
 byte; BLAKE3 (`blake3` 1.8) in key-derivation mode under `merkv-entry-digest-v1`. Both named only in
-`crypto`. BLAKE3's implementation is unaudited: question 1, before implementation.
+`crypto`. BLAKE3's implementation is unaudited, accepted as 001 AD-01.
 
 **Hosts and networks**: nothing on a network in this step. Durability after a power loss on an SD
 card is confirmed on a real board only: `specs/003-storage/checklists/field.md`.
@@ -101,7 +101,7 @@ nothing for step 0.2 to replicate.
 
 ## Constitution Check
 
-*Before Phase 0, and again after Phase 1: both pass, with question 1 open.*
+*Before Phase 0, and again after Phase 1: both pass.*
 
 | Principle or rule | Verdict |
 |---|---|
@@ -113,7 +113,7 @@ nothing for step 0.2 to replicate.
 | VI Refusals are answered | partly — every refusal is a verdict with its reason; the exchange between copies is step 0.3 |
 | VII Bounded; rule 5 | pass — every table of limits is enforced, and every page and channel is bounded |
 | VIII Sovereign; rule 25 | pass — nothing connects |
-| IX Audited cryptography; rules 1, 2 | **pass once question 1 is answered** — `ed25519-dalek`: Quarkslab 2019; `blake3`: no audit known |
+| IX Audited cryptography; rules 1, 2 | pass — `ed25519-dalek`: Quarkslab 2019; `blake3`: unaudited, accepted by the maintainer as 001 AD-01 |
 | X Opaque library, typed protocol | pass — each crate named only in its module, checked by `wrapped-libraries.sh`; the entry has one encoding |
 | XI Explicit errors | pass — one error type per module, with operation, subject, cause and limit |
 | XII Distrust of packages | pass — six direct dependencies, each with its reason; a lock ceiling, checked by `cargo-deps.sh` |
@@ -137,14 +137,14 @@ plan closes every one.*
 
 | Standard | What the standard asks | What the design does | Maintainer's decision |
 |---|---|---|---|
-| `BLAKE3` (Principle IX) | an implementation with a public audit | `blake3` 1.8, no audit known | **open — question 1**; proposed: keep, as AD-01 of `specs/001-entries` |
+| `BLAKE3` (Principle IX) | an implementation with a public audit | `blake3` 1.8, no audit known | keep → AD-01 of `specs/001-entries` (maintainer, 2026-12-16) |
 
 ## Impact on the Living Specification
 
 | Specification | Requirement | Change |
 |---|---|---|
 | `specs/001-entries/spec.md` | FR-001 to FR-013 | `[pending]` → `[implemented]`, with their code and tests |
-| `specs/001-entries/spec.md` | AD-01 | new, if question 1 is answered yes: BLAKE3's unaudited implementation |
+| `specs/001-entries/spec.md` | AD-01 | new, written with this plan: BLAKE3's unaudited implementation |
 | `specs/002-collections/spec.md` | FR-001 to FR-015 | `[pending]` → `[implemented]` |
 | `specs/003-storage/spec.md` | FR-001 to FR-008 | `[pending]` → `[implemented]`; FR-006's power loss → `checklists/field.md` |
 

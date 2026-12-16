@@ -39,8 +39,8 @@ philosophy and one stack ([LIT-LYNX]).
   `blake3::Hasher::new_derive_key("merkv-entry-digest-v1")` over the entry's whole encoding — the mode
   BLAKE3 defines for domain separation. Named only inside `crypto`.
 - **Audit**: no public audit of the Rust implementation is known. Principle IX lets it in only by the
-  maintainer's decision, as an Accepted Deviation of `specs/001-entries`. **Question 1** of the
-  plan's questionnaire. lynx took the same crate the same way (its specification 007, AD-01).
+  maintainer's decision: the maintainer accepted it (2026-12-16), as Accepted Deviation AD-01 of
+  `specs/001-entries`, as lynx took the same crate (its specification 007, AD-01).
 - **Alternatives**: SHA-256 from an audited library — outside the constitution's closed list; BLAKE3
   in our own code — an unaudited implementation is no better for being ours.
 

@@ -277,6 +277,19 @@ hard removal; write the key; apply the removed entry again; see the new write wi
 - **SC-004**: Checking an entry's form and signature takes under one millisecond on a small board.
 - **SC-005**: Neither entry of an equivocation wins on any copy, in 100% of the tests.
 
+## Accepted Deviations
+
+### AD-01 — BLAKE3 from an implementation without a public audit
+
+- **Standard**: [BLAKE3] (clause not verified)
+- **What the standard asks**: nothing about audits; constitution Principle IX asks for an implementation with a public audit first
+- **What the system does**: computes every entry's digest (FR-004) with the reference implementation of BLAKE3, which has no public third-party security audit
+- **Concept**: the reference implementation, by the function's designers, is accepted until an audited one exists
+- **Reason**: BLAKE3 is the hash of the constitution's closed list, no audited implementation of it is known, and the maintainer accepted this one (2026-12-16), as lynx did for its own use of it
+- **Goal**: one digest per entry that every copy computes alike — the order's last tie-break, and the entry's name
+- **How it reaches the goal**: the implementation is the designers' own, in key-derivation mode under `merkv-entry-digest-v1`, tested against the official vectors, and named in one module only
+- **Safeguard**: the digest proves nothing about an entry's author: the Ed25519 signature does, and is checked first. A flaw in the hash could at most let two different entries share a digest — which the order would then rank by their stamp and author first, and which the equivocation check of FR-011 sees as two entries; replacing the implementation is a change inside one module
+
 ## Assumptions
 
 - Authors' keys are made and kept by the application; merkv signs through the signer the application
