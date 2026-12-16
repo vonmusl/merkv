@@ -9,6 +9,7 @@
 - [🎯 Why merkv exists](#-why-merkv-exists)
 - [🐾 The name](#-the-name)
 - [🧭 How it works](#-how-it-works)
+- [🗺️ The road to 1.0](#️-the-road-to-10)
 - [🚧 Status](#-status)
 - [🛠️ Development](#️-development)
 - [⚖️ License](#️-license)
@@ -87,9 +88,22 @@
 
 ---
 
+## 🗺️ The road to 1.0
+
+🗺️ Version 1 is merkv whole: everything above, specified, implemented and tested. It arrives in steps, each closed before the next begins.
+
+| Step | What it brings |
+|---|---|
+| **0.1** | Local collections: signed entries and their one order, collections with their write policies, validators and bounds, the subscription, and the in-memory and on-disk storages |
+| **0.2** | Only what changed travels: the hash tree of each collection, two copies brought in step by comparing roots, writes pushed once, the root restated on a Trickle timer — over the overlay interface |
+| **0.3** | Refusals answered: the three-message exchange that settles a disagreement between two copies |
+| **1.0** | All of it, with lynx's table of members running on it |
+
+---
+
 ## 🚧 Status
 
-> 🚧 **Nothing is built yet.** This repository holds merkv's constitution, its catalogue of standards and its tooling; the domains are being specified next, one at a time, through Spec Kit. Running merkv without the standard library, for microcontrollers, is being assessed as a future feature — not promised.
+> 🚧 **Nothing is built yet.** This repository holds merkv's constitution, its catalogue of standards and its tooling; the first step's domains — entries, collections and storage — are specified, and the rest follow, one step at a time, through Spec Kit. Running merkv without the standard library, for microcontrollers, is being assessed as a future feature — not promised.
 
 ---
 
