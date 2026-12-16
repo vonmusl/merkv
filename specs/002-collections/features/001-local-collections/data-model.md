@@ -1,7 +1,7 @@
 # Data Model: Local Collections
 
-**Plan**: [plan.md](plan.md) · **Specifications**: [001-entries](../001-entries/spec.md),
-[002-collections](spec.md), [003-storage](../003-storage/spec.md)
+**Plan**: [plan.md](plan.md) · **Specifications**: [001-entries](../../../001-entries/spec.md),
+[002-collections](../../spec.md), [003-storage](../../../003-storage/spec.md)
 
 Names are the Rust types the plan introduces; sizes and bounds are the specifications'.
 

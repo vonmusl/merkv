@@ -2,8 +2,8 @@
 #
 # Every direct dependency is on the closed list of tests/contracts/cargo-deps.sh, each admitted for
 # performance, reliability or simplicity (constitution, Principle XII), with its audit status in
-# specs/002-collections/research.md. The optional ones sit behind a feature each, both on by default,
-# so an application can opt out of either.
+# specs/002-collections/features/001-local-collections/research.md. The optional ones sit behind a
+# feature each, both on by default, so an application can opt out of either.
 [package]
 name = "merkv"
 description = "A replicated key-value store of signed entries: one order everywhere, every entry judged before it is kept"

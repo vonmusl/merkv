@@ -1,6 +1,6 @@
 # Contract: The Entry's Encoding, Version 1
 
-**Specification**: [`specs/001-entries`](../../001-entries/spec.md), FR-001 to FR-004, FR-012 ·
+**Specification**: [`specs/001-entries`](../../../../001-entries/spec.md), FR-001 to FR-004, FR-012 ·
 **Research**: [R4](../research.md)
 
 One entry, one byte string: the deterministic encoding of RFC 8949 (§4.2.1), for the only subset merkv

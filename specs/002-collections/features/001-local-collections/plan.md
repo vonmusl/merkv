@@ -1,7 +1,7 @@
 # Implementation Plan: Local Collections
 
-**Branch**: `feature/001-local-collections` | **Specification**: [spec.md](spec.md), with
-[`specs/001-entries`](../001-entries/spec.md) and [`specs/003-storage`](../003-storage/spec.md)
+**Branch**: `feature/001-local-collections` | **Specification**: [spec.md](../../spec.md), with
+[`specs/001-entries`](../../../001-entries/spec.md) and [`specs/003-storage`](../../../003-storage/spec.md)
 
 **Input**: every `[pending]` requirement of `specs/001-entries` (FR-001 to FR-013),
 `specs/002-collections` (FR-001 to FR-015) and `specs/003-storage` (FR-001 to FR-008) — merkv's step

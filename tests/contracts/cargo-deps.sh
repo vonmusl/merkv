@@ -28,8 +28,9 @@ fixtures="$repo/tests/fixtures/cargo-deps"
 failures=0
 
 # The closed lists of crates/merkv/Cargo.toml, one per section; each name's
-# reason is beside it in the manifest, and its audit status in
-# specs/002-collections/research.md. The tests need no crate of their own.
+# reason is beside it in the manifest, and its audit status in the research of
+# the feature that brought it (specs/002-collections/features/
+# 001-local-collections/research.md). The tests need no crate of their own.
 merkv_dependencies="ed25519-dalek blake3 redb tokio thiserror"
 merkv_build=""
 merkv_dev=""

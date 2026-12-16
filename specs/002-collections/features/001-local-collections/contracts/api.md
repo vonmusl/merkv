@@ -1,7 +1,7 @@
 # Contract: merkv's Public Interface, Step 0.1
 
-**Specifications**: [001-entries](../../001-entries/spec.md), [002-collections](../spec.md),
-[003-storage](../../003-storage/spec.md) · **Data model**: [data-model.md](../data-model.md)
+**Specifications**: [001-entries](../../../../001-entries/spec.md), [002-collections](../../../spec.md),
+[003-storage](../../../../003-storage/spec.md) · **Data model**: [data-model.md](../data-model.md)
 
 What an application sees of the crate `merkv`. No third-party type appears in any signature
 (Principle X). Signatures are indicative; names and shapes are binding.

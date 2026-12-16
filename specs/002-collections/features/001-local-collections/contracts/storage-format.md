@@ -1,6 +1,6 @@
 # Contract: The On-Disk File, Format Version 1
 
-**Specification**: [`specs/003-storage`](../../003-storage/spec.md), FR-001 to FR-006 ·
+**Specification**: [`specs/003-storage`](../../../../003-storage/spec.md), FR-001 to FR-006 ·
 **Research**: [R7](../research.md)
 
 One redb file holds every collection of a copy, at the path the application gives. A program that

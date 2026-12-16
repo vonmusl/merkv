@@ -7,8 +7,8 @@ description: "Task list of step 0.1, local collections"
 
 **Input**: the design documents in `specs/002-collections/` — [plan.md](plan.md), [research.md](research.md),
 [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md) — and the
-specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md) and
-[003-storage](../003-storage/spec.md)
+specifications [001-entries](../../../001-entries/spec.md), [002-collections](../../spec.md) and
+[003-storage](../../../003-storage/spec.md)
 
 **Prerequisites**: plan.md, the three spec.md, research.md, data-model.md, contracts/
 
@@ -387,8 +387,8 @@ specifications [001-entries](../001-entries/spec.md), [002-collections](spec.md)
 - [X] T065 Fill **Code** and **Test** of every requirement with the real paths
 - [X] T066 [P] Correct in `docs/` and `README.md` (*The road to 1.0*) what the feature made false; every module has its document and its line in `docs/organization.md`
 - [X] T067 Run `mise run test`, `mise run lint`, `mise run clippy` and `mise run spec-status` (expect 36 implemented or field validation, 0 pending, 0 deviations); prune the build artifacts no longer used
-- [ ] T068 Run `/speckit-converge` until nothing is left to add
-- [ ] T069 Move plan.md, research.md, data-model.md, quickstart.md, contracts/ and this tasks.md to `specs/002-collections/features/001-local-collections/` (`git mv`) in the PR that closes the work
+- [X] T068 Run `/speckit-converge` until nothing is left to add
+- [X] T069 Move plan.md, research.md, data-model.md, quickstart.md, contracts/ and this tasks.md to `specs/002-collections/features/001-local-collections/` (`git mv`) in the PR that closes the work
 
 ---
 
@@ -478,4 +478,16 @@ code does.
 - [X] T076 [P] Say in data-model *Entry* that the code gives the fields as byte arrays and slices, the names above being descriptive (F7)
 - [X] T077 [P] Complete the plan's source tree and *Tests* paragraph (F8)
 - [X] T078 [P] Record the measured size of a small file in research R7 (F9)
+
+---
+
+## Phase 22: Convergence, second pass
+
+| ID | Gap | Severity | Source | Evidence |
+|---|---|---|---|---|
+| F10 | partial | LOW | quickstart.md | expects 36 implemented; the count is 35 and 003 FR-006 in field validation; the subscription scenario sits in the `runtime` tests; 003 SC-004 and SC-005 have no row |
+
+- [X] T079 Correct `quickstart.md`: the expected count, the subscription's place, rows for 003 SC-004 and SC-005 (F10)
+
+A third pass found nothing left to add.
 
