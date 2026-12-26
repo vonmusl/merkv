@@ -38,7 +38,7 @@
 
 ⛰️ **T3 · The data belongs to its owner.** Whoever owns a system decides who may write what in it and with whom it's shared, and keeps it on their own ground. That's digital sovereignty, and it isn't negotiable.
 
-🐃 **T4 · Free as in freedom.** Free software, in GNU's sense: run it, study it, change it, share it. No account to close, no service to depend on.
+🐃 **T4 · Free as in freedom.** Free software, in GNU's sense: run it, study it, change it, share it, build on it — under the Mozilla Public License 2.0, a change to its own files stays free. No account to close, no service to depend on.
 
 🌳 **T5 · No center, no leader.** No primary to fail over, no election, no quorum to wait for. Every copy serves what it holds and accepts what its owner allows, keeps going when it's alone, and catches up when it meets the others again.
 
@@ -141,4 +141,6 @@ mise run spec-status              # what the specifications still ask for
 
 ## ⚖️ License
 
-📜 merkv is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE) and [COPYING](COPYING).
+📜 merkv is free software, under the [Mozilla Public License 2.0](LICENSE). A change to one of merkv's own files stays under it, so what improves merkv comes back to everyone. A program that uses merkv — open or closed, linked any way, on a server or in firmware — keeps the license its author picks, and only has to tell its users where merkv's source is. Copyright © 2026 vonmusl.
+
+🤝 A contribution to merkv is made under the same license.
