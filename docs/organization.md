@@ -12,7 +12,7 @@
 |---|---|
 | `README.md` | The introduction |
 | `AGENTS.md` | The day-to-day rules for people and coding agents, subordinate to the constitution |
-| `LICENSE`, `COPYING` | The terms: the GNU LGPL 3.0 or later, and the GNU GPL 3.0 it builds on |
+| `LICENSE` | The terms: the GNU LGPL 3.0 or later, in its own text |
 | `mise.toml` | The repository's tasks |
 | `Cargo.toml`, `Cargo.lock` | The workspace and every locked package |
 | `crates/merkv/` | The library: entries and their encoding, signatures and digests, the clock, the signer, the policies, collections, the storages in memory and on disk, and the driver on tokio — one module each, one document each in `docs/` |
