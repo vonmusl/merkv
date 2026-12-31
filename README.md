@@ -1,5 +1,9 @@
 # merkv
 
+[![Crates.io](https://img.shields.io/crates/v/merkv.svg)](https://crates.io/crates/merkv)
+[![Docs.rs](https://docs.rs/merkv/badge.svg)](https://docs.rs/merkv)
+[![dependency status](https://deps.rs/repo/github/vonmusl/merkv/status.svg)](https://deps.rs/repo/github/vonmusl/merkv)
+
 **Shared state that lives on your machines — copied among them, signed by whoever wrote it, and brought back together by sending only what changed.**
 
 ## 📚 Contents
